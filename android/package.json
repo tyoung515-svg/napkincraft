@@ -1,0 +1,10 @@
+{
+  "name": "napkincraft-android",
+  "version": "0.1.5",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "replicad": "1.2.2",
+    "replicad-opencascadejs": "1.2.1"
+  }
+}

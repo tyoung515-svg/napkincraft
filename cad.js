@@ -4,13 +4,21 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { readFile, writeFile, rm, rename } from 'node:fs/promises'
 import { join } from 'node:path'
-import { pockets, validate, round } from './src/design.js'
+import { nativeSteps } from './native.js'
+import { validate } from './src/portable.js'
+import { pockets, round } from './src/design.js'
 const execute = promisify(execFile)
 
 export function compile(input) {
   const d = validate(input)
   const { width: w, depth: b, height: h, radius: r, wall: m } = d
-  if (d.shape === 'square') return jigCommands(d)
+  const ops = d.ops
+  if (d.shape === 'square') return { ...jigCommands(d), ops }
+  if (['sphere', 'loft', 'revolve'].includes(d.shape))
+    return {
+      commands: nativeSteps({ ...d, op: 'new', at: [0, 0, d.shape === 'sphere' ? d.width / 2 : 0] }, 0),
+      ops
+    }
   const commands = []
   const add = (command, params = {}) => commands.push({ command, params })
   const fillet = (edges, radius) => add('solid.fillet', { edges, radius })
@@ -93,11 +101,11 @@ export function compile(input) {
       })
     if (f.shape === 'profile') profile(f, x, y, z, height, operation)
   }
-  return { commands }
+  return { commands, ops }
 }
 // Agents supply geometry only. Never run file, shell, plugin, network or batch commands.
 const allowed = new Set(
-  `parameters.add sketch.create sketch.finish sketch.line sketch.circle sketch.arc
+  `parameters.add sketch.create sketch.finish sketch.line sketch.circle sketch.arc sketch.circle.center sketch.arc.three_point sketch.rectangle.rounded
 sketch.rectangle.center sketch.rectangle.two_point sketch.ellipse sketch.spline sketch.point
 solid.box solid.cylinder solid.cone solid.sphere solid.torus solid.extrude solid.revolve
 solid.fillet solid.chamfer solid.shell solid.hole solid.combine solid.loft solid.sweep
@@ -134,23 +142,66 @@ async function run(dir, args) {
     throw Error(e.stderr?.trim().slice(-700) || 'SolidCraft could not finish this build.')
   }
 }
-export async function build(dir, script) {
-  await writeFile(join(dir, 'design.json'), JSON.stringify(checkScript(script.commands)))
-  const info = JSON.parse(
-    await run(dir, [
-      'run',
-      'design.json',
-      '--param-check',
-      'strict',
-      '--save',
-      'model.sc',
-      '--out',
-      'model.stl'
-    ])
-  )
-  if (!info.body_count || info.bodies.some((body) => !body.closed))
-    throw Error('The model must contain closed solids.')
-  return info.bodies.map(({ name, bbox, faces, volume_mm3 }) => ({ name, bbox, faces, volume_mm3 }))
+// Inputs are staged by the workspace under fixed names. File commands never
+// enter the agent command allowlist or the replay script.
+export async function importSolid(dir, bytes, format) {
+  if (format === 'stl') {
+    await writeFile(join(dir, 'part.stl'), bytes)
+    await writeFile(
+      join(dir, 'convert.json'),
+      JSON.stringify({
+        commands: [
+          { command: 'file.stl_to_step', params: { input: 'part.stl', output: 'source.step', units: 'mm' } }
+        ]
+      })
+    )
+    await run(dir, ['run', 'convert.json', '--param-check', 'strict', '--quiet'])
+  } else {
+    if (!bytes.subarray(0, 128).toString().includes('ISO-10303-21')) throw Error('Choose a STEP file.')
+    await writeFile(join(dir, 'source.step'), bytes)
+  }
+}
+export async function build(dir, script, source = false) {
+  let commands = [...script.commands]
+  async function stage() {
+    const args = ['run']
+    if (commands.length) {
+      await writeFile(join(dir, 'design.json'), JSON.stringify(checkScript(commands)))
+      args.push('design.json')
+    } else if (source) await writeFile(join(dir, 'design.json'), '{"commands":[]}')
+    else throw Error('Missing model commands.')
+    if (source) args.push('--in', 'source.step')
+    const info = JSON.parse(
+      await run(dir, [...args, '--param-check', 'strict', '--save', 'model.sc', '--out', 'model.stl'])
+    )
+    if (!info.body_count || info.bodies.some((b) => !b.closed))
+      throw Error('The model must contain closed solids.')
+    return info.bodies.map(({ name, bbox, faces, volume_mm3 }) => ({ name, bbox, faces, volume_mm3 }))
+  }
+  let bodies = await stage()
+  for (const [i, s] of (script.ops || []).entries()) {
+    try {
+      if (bodies.length !== 1) throw Error('Choose a single solid for portable operations.')
+      const before = bodies[0]
+      const mesh = ['fillet', 'chamfer', 'shell'].includes(s.op) ? (await topology(dir))[0] : undefined
+      const steps = nativeSteps(s, i + 1, before.bbox, mesh)
+      // Some STEP files put the only solid inside a nested component.
+      if (source)
+        for (const step of steps) {
+          if (step.params.operation) step.params.targets = [before.name]
+        }
+      commands.push(...steps)
+      bodies = await stage()
+      if (bodies.length !== 1) throw Error('Keep one connected solid.')
+      if (Math.abs(bodies[0].volume_mm3 - before.volume_mm3) < 1e-6)
+        throw Error('The tool missed the part or did not change it.')
+    } catch (e) {
+      throw Error('Operation ' + (i + 1) + ' (' + s.op + '). ' + e.message)
+    }
+  }
+  script.commands = commands
+  delete script.ops
+  return bodies
 }
 export async function exportFile(dir, format) {
   if (!['sc', 'stl', 'step', '3mf', 'json'].includes(format)) throw Error('Unknown export type.')

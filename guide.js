@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs'
-export const guidance = readFileSync(new URL('./docs/agent-guide.md', import.meta.url), 'utf8')
+import { modeling } from './src/modeling.js'
+export const guidance =
+  readFileSync(new URL('./docs/agent-guide.md', import.meta.url), 'utf8') +
+  '\nPortable single-part designs (native commands remain available for multi-part and custom models)\n' +
+  modeling
 export const mcpGuide =
   guidance +
   `

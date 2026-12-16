@@ -7,6 +7,28 @@ on:
 permissions:
   contents: read
 jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          npm ci
+          npm ci --prefix android
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          node android/test.mjs
+          # Only test the package. Public builds use the private release key outside CI.
+          NAPKIN_SIGNING_DIR="$RUNNER_TEMP/android-signing" ./android/build.sh
+          npx playwright install --with-deps chromium
+          node android/browser.mjs
   build:
     runs-on: ubuntu-24.04
     steps:
@@ -40,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

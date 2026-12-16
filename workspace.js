@@ -2,13 +2,15 @@ import { patchColors } from './src/colors.js'
 import { clampCommands } from './jig.js'
 import { converse } from './assistant.js'
 import { discuss } from './src/discuss.js'
-import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises'
+import { mkdir, readFile, writeFile, rename, rm, copyFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID as id } from 'node:crypto'
 import { EventEmitter, once } from 'node:events'
-import { example, validate, clampingSquare } from './src/design.js'
-import { plan } from './src/local.js'
+import { validate } from './src/portable.js'
+import { example, clampingSquare, round } from './src/design.js'
+import { planPart as plan, sampleMug } from './src/planner.js'
 import {
+  importSolid,
   paintModel,
   measure,
   topology,
@@ -59,7 +61,10 @@ export async function workspace(root, assistant = converse, providers) {
     Array.isArray(choices)
       ? choices.filter((c) => typeof c === 'string' && c.trim() && c.length <= 80).slice(0, 3)
       : undefined
-  async function publish(p, { design, commands, message, show_view, assistant, colors: patch }) {
+  async function publish(
+    p,
+    { design, commands, message, show_view, assistant, colors: patch, imported, portable }
+  ) {
     const current = p.current && revision(p.current)
     const painting = !!patch && !design && !commands
     if (painting) {
@@ -69,11 +74,41 @@ export async function workspace(root, assistant = converse, providers) {
       show_view ??= current.show_view
     }
     const folder = id()
-    const script = commands ? checkScript(commands) : compile(design)
+    if (design) design = validate(design)
+    let script
+    if (imported) script = { commands: [] }
+    else if (commands) script = checkScript(commands)
+    else if (p.source) {
+      const base = p.versions[0].design
+      if (
+        !design ||
+        ['shape', 'width', 'height', 'depth', 'radius'].some((k) => design[k] !== base[k]) ||
+        design.features.length
+      )
+        throw Error('Imported geometry is fixed. Use ops for edits on this solid.')
+      script = { commands: [], ops: design.ops }
+    } else script = compile(design)
     const dest = join(root, folder)
     await mkdir(dest)
     try {
-      const bodies = await build(dest, script)
+      if (imported) {
+        await importSolid(dest, imported.bytes, imported.format)
+        p.source = folder
+      } else if (p.source) await copyFile(join(root, p.source, 'source.step'), join(dest, 'source.step'))
+      const bodies = await build(dest, script, !!p.source)
+      if (imported) {
+        if (bodies.length !== 1) throw Error('Import one closed solid at a time.')
+        const { min, max } = bodies[0].bbox
+        const [width, depth, height] = max.map((v, i) => round(v - min[i]))
+        design = validate({ shape: 'box', width, depth, height, features: [] })
+      }
+      if (portable && patch?.length) {
+        if (patch.some((c) => c.face))
+          message +=
+            ' Face colors are specific to the original CAD engine. Only whole-part colors were imported.'
+        patch = patch.filter((c) => !c.face).map((c) => ({ ...c, body: bodies[0].name }))
+        if (!patch.length) patch = undefined
+      }
       const previous = current?.colors || []
       let colors = []
       if (previous.length || patch) {
@@ -105,6 +140,8 @@ export async function workspace(root, assistant = converse, providers) {
         const prev = revision(p.current)
         if (
           prev.design &&
+          !design.ops &&
+          !prev.design.ops &&
           design.shape === prev.design.shape &&
           design.width === prev.design.width &&
           design.depth === prev.design.depth &&
@@ -177,7 +214,7 @@ export async function workspace(root, assistant = converse, providers) {
       messages: p.messages.map(({ strokes, camera, ...m }) => ({ ...m, strokesCount: strokes?.length }))
     }
   }
-  async function answer(p, entry) {
+  async function answer(p, entry, image) {
     const label = p.mode === 'bob' ? 'Bob' : providers?.label(p.mode)
     const current = p.current && revision(p.current)
     const context = current && { ...current, commands: await scriptFor(current) }
@@ -185,7 +222,7 @@ export async function workspace(root, assistant = converse, providers) {
     for (let attempt = 0; attempt < 2; attempt++) {
       let result
       try {
-        result = await assistant(p, context, entry, (prompt) => providers.ask(p.mode, prompt), repair)
+        result = await assistant(p, context, entry, (prompt) => providers.ask(p.mode, prompt, image), repair)
         if ((result.design || result.commands || result.colors) && entry.intent !== 'chat')
           await publish(p, { ...result, assistant: label })
         else
@@ -234,7 +271,8 @@ export async function workspace(root, assistant = converse, providers) {
     append,
     choices,
     colors,
-    clamp
+    clamp,
+    file
   }) {
     if (locked || token !== state.token)
       throw Error('The project changed or is busy. Refresh before trying again.')
@@ -245,7 +283,66 @@ export async function workspace(root, assistant = converse, providers) {
       const pending = p.pending && p.messages.find((m) => m.key === p.pending)
       const auto = request?.intent === 'auto' && p.mode !== 'local'
       const chat = !auto && request?.intent !== 'build'
-      if (action === 'square') {
+      if (action === 'import') {
+        if (
+          !file ||
+          typeof file.name !== 'string' ||
+          typeof file.data !== 'string' ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(file.data)
+        )
+          throw Error('Choose a valid file.')
+        const bytes = Buffer.from(file.data, 'base64')
+        if (!bytes.length || bytes.length > 5 * 1024 * 1024) throw Error('Choose a file up to 5 MB.')
+        const title = file.name
+          .replace(/\.[^.]+$/, '')
+          .replace(/[\x00-\x1f/\\]/g, ' ')
+          .trim()
+          .slice(0, 70)
+        const project = blank(title || 'Import', p.mode)
+        const format = file.name.split('.').at(-1).toLowerCase()
+        if (file.photo === true) {
+          if (bytes[0] !== 255 || bytes[1] !== 216) throw Error('Choose a valid photo.')
+          project.photo = 'data:image/jpeg;base64,' + file.data
+          project.messages.push({
+            role: 'agent',
+            message:
+              'Trace the outline and add a real measurement, like “80 mm wide, 6 mm thick”. Check the photo box to share the picture with a compatible agent.'
+          })
+        } else if (format === 'json') {
+          let obj
+          try {
+            obj = JSON.parse(bytes.toString('utf8'))
+          } catch {
+            throw Error('Choose Napkincraft design JSON.')
+          }
+          const design = validate(obj?.design ?? obj)
+          await publish(project, {
+            design,
+            portable: true,
+            colors: obj.colors?.length ? patchColors([], obj.colors) : undefined,
+            message: 'Opened an editable Napkincraft design.'
+          })
+        } else if (['step', 'stp', 'stl'].includes(format)) {
+          await publish(project, {
+            imported: { format, bytes },
+            message:
+              'Opened the original solid. Mark a face for a hole or use your agent to add features.' +
+              (format === 'stl' ? ' STL coordinates are in millimeters.' : '')
+          })
+        } else throw Error('Choose a photo, STEP, STL or Napkincraft design JSON.')
+        next.projects.push(project)
+        next.active = project.id
+      } else if (action === 'mug') {
+        const project = blank('Upright mug', p.mode)
+        await publish(project, {
+          design: sampleMug,
+          portable: true,
+          colors: [{ body: 'Part', color: '#f5bb20' }],
+          message: 'An 84 mm mug with a 4 mm wall and a 6 mm floor. Choose Front to inspect the handle.'
+        })
+        next.projects.push(project)
+        next.active = project.id
+      } else if (action === 'square') {
         const project = blank('90° glue-up jig', p.mode)
         await publish(project, {
           design: clampingSquare,
@@ -308,13 +405,15 @@ export async function workspace(root, assistant = converse, providers) {
         p.current = entry.source
         const source = p.current && revision(p.current).design
         if (p.current && !source) throw Error('Choose an AI connection or MCP to edit this model.')
-        const result = plan(source, { text: entry.message, strokes: entry.strokes })
+        const result = plan(source, { onSolid: !!p.source, text: entry.message, strokes: entry.strokes })
         p.messages.push({
           role: 'user',
           message: 'Rebuild from the original sketch. ' + entry.message,
           intent: 'build'
         })
         await publish(p, result)
+      } else if (action === 'restore' && p.photo && key === null) {
+        p.current = null
       } else if (action === 'restore') {
         p.current = revision(key).id
         p.messages.push({
@@ -338,7 +437,11 @@ export async function workspace(root, assistant = converse, providers) {
           throw Error('Add a sketch or a short message.')
         if (!/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(request.image))
           throw Error('Expected a PNG from the sketchpad.')
+        const share =
+          !!p.photo && request.sharePhoto === true && (p.mode === 'mcp' || p.mode.startsWith('ai:'))
         const entry = {
+          photoSent: share,
+          photoLocal: !!p.photo && !p.current && !share,
           role: 'user',
           key: id(),
           intent: auto ? 'auto' : chat ? 'chat' : 'build',
@@ -360,7 +463,11 @@ export async function workspace(root, assistant = converse, providers) {
         p.messages.push(entry)
         if (p.mode === 'bob' || p.mode.startsWith('ai:')) {
           try {
-            await answer(p, entry)
+            await answer(
+              p,
+              entry,
+              share ? (p.current || !entry.strokes.length ? p.photo : request.image) : undefined
+            )
           } catch (e) {
             await rm(join(root, entry.key + '.png'), { force: true })
             throw Error('Model unchanged. ' + e.message)
@@ -384,7 +491,14 @@ export async function workspace(root, assistant = converse, providers) {
                 commands: clampCommands(clampingSquare, Number(m[1])).commands,
                 show_view: 'top'
               })
-            } else await publish(p, plan(current, request))
+            } else {
+              const result = plan(current, { ...request, onSolid: !!p.source })
+              if (result.color) {
+                result.portable = true
+                result.colors = [{ body: 'Part', color: result.color }]
+              }
+              await publish(p, result)
+            }
           } catch (e) {
             await rm(join(root, entry.key + '.png'), { force: true })
             throw e
@@ -411,6 +525,9 @@ export async function workspace(root, assistant = converse, providers) {
     const key = sketchId || p.pending
     const q = key && p.messages.find((m) => m.key === key)
     if (sketchId && !q) throw Error('Sketch does not belong to this project.')
+    // A photo shared with a direct profile is still private to that turn on MCP.
+    const sharedWithMcp = q?.mode === 'mcp' && !!q.photoSent
+    const includeSketch = q && (!p.photo || q.source || sharedWithMcp)
     const data = {
       project: p.name,
       token: state.token,
@@ -418,6 +535,8 @@ export async function workspace(root, assistant = converse, providers) {
       request_id: p.pending,
       intent: p.pending ? p.messages.find((m) => m.key === p.pending).intent || 'build' : null,
       revision: p.current,
+      importedSolid: !!p.source,
+      photoAttached: sharedWithMcp,
       design: v?.design,
       colors: v?.colors,
       bodies: v?.bodies,
@@ -434,7 +553,11 @@ export async function workspace(root, assistant = converse, providers) {
       camera: q?.camera
     }
     if (v) data.commands = await scriptFor(v)
-    return { data, image: q ? await readFile(join(root, q.key + '.png')) : null }
+    return {
+      data,
+      image: includeSketch ? await readFile(join(root, q.key + '.png')) : null,
+      reference: sharedWithMcp && q.source ? p.photo : undefined
+    }
   }
   return {
     view,
@@ -443,7 +566,25 @@ export async function workspace(root, assistant = converse, providers) {
     token: () => state.token,
     topology: (key) => topology(dir(key)),
     measure: (key, groups) => measure(dir(key), revision(key).bodies, groups),
-    file: (key, format) => exportFile(dir(key), format),
+    file: (key, format) => {
+      const v = revision(key)
+      if (format === 'portable') {
+        if (!v.design || active().source) throw Error('Use STEP for this model.')
+        return Buffer.from(
+          JSON.stringify(
+            {
+              design: v.design,
+              colors: (v.colors || []).filter((c) => !c.face).map((c) => ({ ...c, body: 'Part' }))
+            },
+            null,
+            2
+          )
+        )
+      }
+      if (active().source && format === 'json')
+        throw Error('Use STEP or SolidCraft to include the imported geometry.')
+      return exportFile(dir(key), format)
+    },
     picture: (key) => {
       if (!active().messages.some((m) => m.key === key)) throw Error('Unknown sketch.')
       return readFile(join(root, key + '.png'))

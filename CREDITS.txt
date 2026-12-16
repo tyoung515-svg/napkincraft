@@ -1,0 +1,20 @@
+Napkincraft · MIT
+Copyright © 2026 Napkincraft contributors
+
+Desktop
+SolidCraft CLI 0.66.0 by the SolidCraft contributors builds the desktop models. Its solidcore geometry kernel builds on NVIDIA's USD BRep work. Thanks to Tangency Labs and the SolidCraft community.
+https://github.com/tangency-labs/solidcraft
+
+Node.js runs the desktop service. The Model Context Protocol TypeScript SDK and Zod support agent connections and validation. See the packaged cad and runtime folders for upstream licenses and notices.
+
+Android
+Napkincraft uses Open CASCADE Technology by Open Cascade and its contributors for local 3D modeling. Steve Genoud and QuaroTech Sàrl's Replicad provides the modeling API. The WebAssembly build uses replicad-opencascadejs and the OpenCascade.js work of its contributors and Tau.
+https://github.com/sgenoud/replicad
+https://github.com/taucad/opencascade.js
+https://github.com/Open-Cascade-SAS/OCCT
+
+Both editions
+Three.js powers the 3D viewer. Lucide and Feather contributors created the interface icons. The DM Sans, Manrope and Caveat project authors created the typefaces, distributed through Fontsource. Vite builds the interface and Playwright runs the browser tests.
+
+Napkincraft is independent. Third-party software keeps its own licenses. Source, build instructions and release downloads are available at
+https://github.com/tyoung515-svg/napkincraft

@@ -7,7 +7,7 @@ const image = (png) => ({ type: 'image', mimeType: 'image/png', data: png.toStri
 const view = z.enum(['iso', 'top', 'front', 'right', 'back', 'left', 'bottom'])
 export function createMcp(ws) {
   const server = new McpServer(
-    { name: 'napkincraft', version: '0.1.0' },
+    { name: 'napkincraft', version: '0.1.5' },
     {
       instructions: mcpGuide
     }
@@ -16,7 +16,7 @@ export function createMcp(ws) {
     'read_napkin',
     {
       description:
-        'Read the active project, conversation, current design and pending PNG with markup. Points are XY mm (arbitrary units on blank paper), pixels are image coordinates. Use wait_seconds for the next request. No request_id means nothing to answer.',
+        'Read the active project, conversation, current design and pending PNG with markup. Use hit, normal and surfacePoints for marks on a face. Legacy points are XY mm (arbitrary units on blank paper), pixels are image coordinates. Use wait_seconds for the next request. No request_id means nothing to answer.',
       inputSchema: {
         sketch_id: z
           .string()
@@ -28,7 +28,15 @@ export function createMcp(ws) {
     },
     async ({ wait_seconds, include_image, sketch_id }) => {
       const result = await ws.inspect(sketch_id ? 0 : wait_seconds, sketch_id)
-      return { content: [text(result.data), ...(include_image && result.image ? [image(result.image)] : [])] }
+      return {
+        content: [
+          text(result.data),
+          ...(include_image && result.image ? [image(result.image)] : []),
+          ...(include_image && result.reference
+            ? [{ type: 'image', mimeType: 'image/jpeg', data: result.reference.split(',')[1] }]
+            : [])
+        ]
+      }
     }
   )
   server.registerTool(
@@ -43,13 +51,6 @@ export function createMcp(ws) {
     .array(z.object({ command: z.string(), params: z.record(z.string(), z.unknown()).default({}) }))
     .min(1)
     .max(150)
-  const shape = z.enum(['disc', 'box', 'profile'])
-  const part = {
-    width: z.number(),
-    depth: z.number(),
-    height: z.number(),
-    outline: z.array(z.tuple([z.number(), z.number()])).optional()
-  }
   server.registerTool(
     'reply_to_napkin',
     {
@@ -62,25 +63,33 @@ export function createMcp(ws) {
         message: z.string().trim().min(1).max(4000),
         design: z
           .object({
-            ...part,
-            shape: z.enum(['disc', 'box', 'profile', 'tray', 'square']),
+            shape: z.enum(['disc', 'box', 'profile', 'tray', 'square', 'revolve', 'loft', 'sphere']),
+            width: z.number().optional(),
+            depth: z.number().optional(),
+            height: z.number().optional(),
             radius: z.number().optional(),
             wall: z.number().optional(),
             relief: z.number().optional(),
             layout: z.enum(['open', 'pair', 'three', 'four']).optional(),
-            features: z
-              .array(
-                z.object({
-                  ...part,
-                  shape,
-                  op: z.enum(['cut', 'join', 'cup', 'pocket']),
-                  wall: z.number().optional(),
-                  x: z.number(),
-                  y: z.number()
-                })
-              )
-              .default([])
+            outline: z
+              .array(z.tuple([z.number(), z.number()]))
+              .max(64)
+              .optional(),
+            profile: z
+              .array(z.tuple([z.number(), z.number()]))
+              .max(64)
+              .optional(),
+            sections: z.array(z.record(z.string(), z.unknown())).max(8).optional(),
+            ruled: z.boolean().optional(),
+            angle: z.number().optional(),
+            features: z.array(z.record(z.string(), z.unknown())).max(20).default([]),
+            ops: z
+              .array(z.record(z.string(), z.unknown()))
+              .max(32)
+              .optional()
+              .describe('Ordered portable operations defined in the modeling guide.')
           })
+          .strict()
           .optional(),
         colors: z
           .array(

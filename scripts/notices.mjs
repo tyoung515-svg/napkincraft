@@ -19,3 +19,7 @@ writeFileSync(
   'THIRD_PARTY_NOTICES.txt',
   sections.join('\n\n' + '-'.repeat(72) + '\n\n').replace(/[ \t]+$/gm, '') + '\n'
 )
+writeFileSync(
+  'dist/licenses.txt',
+  readFileSync('LICENSE', 'utf8') + '\n' + readFileSync('THIRD_PARTY_NOTICES.txt', 'utf8')
+)

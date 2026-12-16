@@ -1,3 +1,4 @@
+import { request } from './platform.js'
 import { Vector3 } from 'three'
 import { selectable, boardGaps } from './picking.js'
 
@@ -172,7 +173,7 @@ export function ruler(canvas, camera, addText) {
     status.textContent = 'Loading model geometry…'
     const generation = serial
     try {
-      const response = await fetch('/topology/' + key)
+      const response = await request('/topology/' + key)
       if (!response.ok) throw Error()
       const bodies = await response.json()
       if (generation !== serial) return
@@ -196,7 +197,7 @@ export function ruler(canvas, camera, addText) {
     status.textContent = 'Measuring…'
     paint()
     try {
-      const res = await fetch('/measure', {
+      const res = await request('/measure', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key, groups: groups.map((g) => g.map(selection)) })

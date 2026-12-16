@@ -1,3 +1,4 @@
+import { request, phone } from './platform.js'
 import { faceColor } from './colors.js'
 import { ruler } from './measure.js'
 import * as T from 'three'
@@ -78,7 +79,7 @@ export function viewport(canvas, onMove, addText) {
     drag = false
   function render() {
     if (!model) return
-    if (drag) renderer.render(scene, camera)
+    if (drag || phone) renderer.render(scene, camera)
     else {
       renderer.setRenderTarget(target)
       renderer.render(scene, camera)
@@ -93,7 +94,7 @@ export function viewport(canvas, onMove, addText) {
     w = canvas.clientWidth
     h = canvas.clientHeight
     if (!w || !h) return
-    const ratio = Math.min(2, 1550 / Math.max(w, h))
+    const ratio = Math.min(phone ? 1.75 : 2, 1550 / Math.max(w, h))
     renderer.setPixelRatio(ratio)
     renderer.setSize(w, h, false)
     target.setSize(canvas.width, canvas.height)
@@ -162,7 +163,22 @@ export function viewport(canvas, onMove, addText) {
       return (Math.min(...a) + Math.max(...a)) / 2
     })
     cast(center)
-    const hit = ray.intersectObject(model)[0]?.point
+    const intersection = ray.intersectObject(model)[0]
+    const hit = intersection?.point
+    let surface
+    if (hit && intersection.face) {
+      const normal = intersection.face.normal.clone().transformDirection(model.matrixWorld)
+      const tangent = new T.Plane().setFromNormalAndCoplanarPoint(normal, hit)
+      const surfacePoints = []
+      const step = Math.max(1, Math.ceil(xy.length / 40))
+      for (let i = 0; i < xy.length; i += step) {
+        const r = cast(xy[i])
+        if (Math.abs(normal.dot(r.direction)) < 0.05) continue
+        const point = r.intersectPlane(tangent, new T.Vector3())
+        if (point) surfacePoints.push(point.toArray().map((v) => Math.round(v * 100) / 100))
+      }
+      surface = { normal: normal.toArray().map((v) => Math.round(v * 10000) / 10000), surfacePoints }
+    }
     const plane = new T.Plane(new T.Vector3(0, 0, 1), -(hit?.z ?? controls.target.z))
     const points = xy.map((p) => {
       const r = cast(p)
@@ -170,7 +186,7 @@ export function viewport(canvas, onMove, addText) {
       const a = r.intersectPlane(plane, new T.Vector3())
       return a ? [a.x, a.y] : [0, 0]
     })
-    return { points, hit: hit?.toArray(), camera: info }
+    return { points, hit: hit?.toArray(), camera: info, surface }
   }
   let ranges = []
   function tint(colors) {
@@ -187,7 +203,7 @@ export function viewport(canvas, onMove, addText) {
     if (!model) return
     if (!ranges.length) {
       const original = model
-      const response = await fetch('/topology/' + id)
+      const response = await request('/topology/' + id)
       if (!response.ok) throw Error('Geometry unavailable.')
       const bodies = await response.json()
       if (!model || model !== original || ranges.length) return

@@ -19,7 +19,8 @@ const ws = await workspace(root, undefined, {
       ? !!bobURL
       : typeof mode === 'string' && mode.startsWith('ai:') && !accounts.get(mode.slice(3)).locked,
   label: (mode) => accounts.get(mode.slice(3)).label,
-  ask: (mode, prompt) => (mode === 'bob' ? askBob(bobURL, prompt) : accounts.ask(mode.slice(3), prompt))
+  ask: (mode, prompt, image) =>
+    mode === 'bob' ? askBob(bobURL, prompt) : accounts.ask(mode.slice(3), prompt, image)
 })
 function publicState(state) {
   return {
@@ -36,6 +37,7 @@ const types = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml'
 }
 let lastActivity = Date.now()
@@ -93,6 +95,8 @@ const server = createServer(async (req, res) => {
       if (
         path === '/api' &&
         [
+          'import',
+          'mug',
           'square',
           'paint',
           'clamp',

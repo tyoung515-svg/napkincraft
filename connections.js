@@ -1,5 +1,5 @@
 import { startLogin, completeLogin, refreshPlan, revokePlan, planModels, planAsk } from './oauth.js'
-import { providers } from './src/providers.js'
+import { providers, canAttach } from './src/providers.js'
 import { randomBytes, randomUUID, createCipheriv, createDecipheriv, scrypt } from 'node:crypto'
 import { promisify } from 'node:util'
 import { mkdir, readFile, writeFile, rename, unlink, readdir } from 'node:fs/promises'
@@ -153,8 +153,10 @@ export async function connections(root, fetcher = fetch, port = 4318, keys) {
     if (!store.has(id)) throw Error('Choose a connection in AI connections.')
     return store.get(id)
   }
-  async function ask(id, prompt) {
+  async function ask(id, prompt, image) {
     const p = await current(id)
+    if (image && (!canAttach(p) || !/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(image)))
+      throw Error('Use an image-capable API connection for this attachment.')
     if (p.auth)
       return planAsk(fetcher, p, prompt).catch((e) => {
         throw Error(
@@ -164,7 +166,21 @@ export async function connections(root, fetcher = fetch, port = 4318, keys) {
     const r = await request(fetcher, p.base + '/chat/completions', {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...(p.key ? { authorization: 'Bearer ' + p.key } : {}) },
-      body: JSON.stringify({ model: p.model, messages: [{ role: 'user', content: prompt }], stream: false })
+      body: JSON.stringify({
+        model: p.model,
+        messages: [
+          {
+            role: 'user',
+            content: image
+              ? [
+                  { type: 'text', text: prompt },
+                  { type: 'image_url', image_url: { url: image } }
+                ]
+              : prompt
+          }
+        ],
+        stream: false
+      })
     })
     const content = r.choices?.[0]?.message?.content
     if (typeof content !== 'string' || !content.trim()) throw Error('The selected model returned no text.')

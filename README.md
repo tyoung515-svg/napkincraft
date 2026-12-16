@@ -2,9 +2,9 @@
 
 **Sketch what you mean. Talk through the details. Get an editable 3D model.**
 
-You know what needs to fit on your workbench. You might have a drawing on a scrap of paper, a few measurements, and no idea which CAD command to use. Napkincraft lets you draw the shape and explain what it should do. Your agent asks about the details, then SolidCraft builds a model you can rotate, measure and mark up.
+You know what needs to fit on your workbench. You might have a drawing on a scrap of paper, a few measurements, and no idea which CAD command to use. Napkincraft lets you draw the shape and explain what it should do. Your agent asks about the details, then you can rotate, measure and mark up the model. Desktop uses SolidCraft. Android builds the part on your phone using Replicad and Open CASCADE Technology.
 
-[Download the desktop preview](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.0) · [Watch the 54-second walkthrough](https://canopyseeds.com/knowledge/napkincraft/) · [See all six screenshots](docs/screenshots) · [Build from source](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Download Android APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.5/Napkincraft-0.1.5-Android-preview.apk) · [Desktop downloads](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.5) · [Watch the 54-second walkthrough](https://canopyseeds.com/knowledge/napkincraft/) · [Screenshots](docs/screenshots) · [Build from source](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 | Draw the idea | Mark up the first model | Check the revision |
 | --- | --- | --- |
@@ -16,15 +16,43 @@ In the walkthrough, a workbench tray starts as three rough boxes. An agent asks 
 
 Napkincraft helps translate an idea into CAD. **Engineering judgment stays with you.** Check dimensions, clearances, materials, loads and manufacturing limits. A closed solid or a successful slice alone cannot tell you how the part will perform.
 
+## Start on Android
+
+Install the [signed Android preview](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.5/Napkincraft-0.1.5-Android-preview.apk) on Android 10 or newer with a recent System WebView and WebGL 2. No PC or AI account is required. If you already have the signed preview, install over it to keep your projects. Export important designs before upgrading.
+
+Tap **+ New** to take a photo, open a part or start a sketch. Work offline in Local mode, connect an API profile or exchange messages manually with your Claude or Gemini app. See the [Android guide](android/README.md) for setup, privacy and limitations.
+
+| Android | Desktop |
+| --- | --- |
+| <img src="docs/screenshots/07-android-mug.png" alt="Yellow mug on Android with an upright handle" width="195"> | <img src="docs/screenshots/09-desktop-mug.png" alt="The editable mug opened on desktop" width="650"> |
+
+## Move a part between phone and desktop
+
+1. On Android, choose **Export → Design · JSON**. Transfer the file to your computer. On desktop, choose **New project → Open a design**. Each import starts a new project.
+2. Try **New example mug** in the project menu or open a mug from Android. In Local mode, type “move handle to right” and choose **Build**. Check the opening in Front view.
+3. Choose **Export → Napkincraft (.json)** and open that file on Android to continue editing. **Script (.json)** is a separate SolidCraft replay file for desktop.
+
+Portable JSON carries the current single-part design, ordered operations and whole-part color. Photos, face colors, chat and revision history stay in the original project. Check edge finishes and dimensions after switching CAD engines. Use STEP when an operation such as a ruled loft with more than two sections cannot transfer. Desktop assemblies and custom scripts stay in SolidCraft.
+
+**Open a design** also accepts STEP, STP or STL with one closed solid. The file limit is 5 MB. Edits build on the imported geometry. Export the result as STEP. Keep the original project for undo and further changes.
+
+## Sketch over a photo
+
+Choose **New project → Draw on a photo** on desktop. Start with a straight-on picture or screenshot up to 32 MB. Trace the edges and give one real measurement such as “80 mm wide”. Use **Trace photo again** in the project menu to return to the reference after a build.
+
+Pictures stay local by default. With External MCP or a compatible API connection, check the photo box above the message for the turn you want to share. Choose a model that accepts images. When tracing, the agent gets the photo with any marks. When working on a 3D model, the box shares the original reference. The box resets after sending. A failed build proposal may trigger one repair request with the same attachment. Text, measurements and stroke coordinates still go to the selected agent without the photo. MCP clients can revisit sketches shared with MCP by ID.
+
+![A circle marks a change on a reference picture](docs/screenshots/08-photo.png)
+
 ## Install the desktop preview
 
-Pick the file for your system from the [0.1.0 release](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.0). Desktop packages include Node.js 24.24.0, SolidCraft CLI 0.66.0 and the built app. You need a WebGL 2 browser. No provider account is required for the local tools.
+Pick the file for your system from the [0.1.5 release](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.5). Desktop packages include Node.js 24.24.0, SolidCraft CLI 0.66.0 and the built app. You need a WebGL 2 browser. No provider account is required for the local tools.
 
 | System | Package | Start |
 | --- | --- | --- |
 | Windows x64 or ARM64 | Windows Setup EXE for your processor | Install for your user and open **Napkincraft** from Start. |
 | macOS Apple silicon or Intel | Matching macOS ZIP | Unzip, move **Napkincraft.app** to Applications and open it. |
-| Arch Linux or CachyOS x64 | `napkincraft-0.1.0-1-x86_64.pkg.tar.zst` | Install with `sudo pacman -U ./napkincraft-0.1.0-1-x86_64.pkg.tar.zst` and open the application menu. |
+| Arch Linux or CachyOS x64 | `napkincraft-0.1.5-1-x86_64.pkg.tar.zst` | Install with `sudo pacman -U ./napkincraft-0.1.5-1-x86_64.pkg.tar.zst` and open the application menu. |
 | Linux x64 with glibc | Linux tar.gz | Extract the folder and run `./napkincraft/napkincraft` in a terminal. |
 
 These are unsigned preview packages. Windows or macOS may warn or block launch. The Mac app has not been notarized. Verify downloads against the accompanying SHA256SUMS file. The source and npm routes below are alternatives for users who build locally.
@@ -36,7 +64,7 @@ The app runs on your computer and opens [the pad](http://127.0.0.1:4318). Deskto
 If you already have Node.js 22.12+ and [SolidCraft CLI](https://solidcraft.io/download/) on PATH, install the supplied tarball. The npm package bundles its JavaScript runtime dependencies and compiled UI. It does not fetch models or include a shared account.
 
 ```sh
-npm install --global ./napkincraft-0.1.0.tgz
+npm install --global ./napkincraft-0.1.5.tgz
 napkincraft --doctor
 napkincraft
 ```
@@ -85,7 +113,7 @@ Open **AI connections** to add a profile, test it, and select **Use**. Give the 
 - **API key** accepts an OpenAI-compatible chat completions API. Supply the model ID and the provider's HTTPS base URL, including its API version if applicable. Napkincraft appends `/chat/completions` and sends the key as a bearer token to the exact configured service. Use a model capable of following JSON instructions.
 - **Local model** uses the same protocol. A key is optional on loopback. Set the base URL to the server you run, such as `http://127.0.0.1:11434/v1`.
 - **Hugging Face** uses [device sign-in](https://huggingface.co/docs/hub/oauth) and [Inference Providers](https://huggingface.co/docs/inference-providers/en/tasks/chat-completion). A maintainer can register a public OAuth app with device flow and inference-api access, then set `NAPKIN_HF_CLIENT_ID` to its public client ID. Otherwise the dialog asks for that ID. Enter a model ID supported by your account, open the verification page and approve the device code. Expired access requires reconnecting. Remove a profile locally and revoke it separately in the provider account.
-- **External MCP** lets an agent outside the app drive the workspace. See below. Use this route for annotated PNG input. Connected chat profiles can also edit SolidCraft commands.
+- **External MCP** lets an agent outside the app drive the workspace. See below. MCP supports marked-up PNGs and optional reference photos.
 - **Bob** is an optional site-specific adapter. It only appears when a Bob MCP URL is configured via `NAPKIN_BOB_MCP` or the local data directory's bob-url file. It checks the configured Assistant backend before each call. Never distribute that file.
 
 Credentials are session-only by default. To retain a profile, check **Remember with a passphrase**. Napkincraft encrypts the saved profile with AES-256-GCM and a key derived by scrypt. Its label remains visible. After a restart, unlock with your passphrase. No passphrase recovery is available. Use Lock to drop a saved profile from active use. **Remove** deletes it from this installation. Session-only links expire locally when the server exits. Manage provider-side grants separately. Keep the app on loopback. Local processes can interact with this single-user service and use unlocked connections. Do not expose it as a shared web host.
@@ -104,7 +132,7 @@ Choose **Add screw clamps** on the original square or discuss the change with yo
 2. Choose **New project**. Draw a closed outline, then add inner circles. Ask for “120 x 65 x 8 mm” or “10 mm thick”. Without specified sizes the offline tools usually assume a width of 100 mm and a height of 10 mm. Give an explicit width when scale matters. For a grid, draw rough circles on a single tray floor and use **Build** with “4 evenly spaced 25 mm holes”. The marks choose rows and columns. The diameter in your message takes precedence, with equal gaps on each axis.
 3. Use **Export** for native editable SolidCraft (.sc), STEP, STL, 3MF or a replayable SolidCraft JSON command script. Export uses the active version. Check dimensions and fit before fabrication.
 
-Local mode uses shape recognition and simple phrase matching. It supports flat profiles, boxes, discs, rounded trays with up to four compartments, through-cuts and raised shapes. Local modeling uses the horizontal XY plane. Choose **Top** before marking for precise placement. Use MCP for side features, ambiguous sketches, open strokes and conversational edits.
+Local mode uses shape recognition and simple phrase matching. It supports flat profiles, boxes, discs, rounded trays with up to four compartments, through-cuts and raised shapes. Choose **Top** for flat profiles. To drill across a part, draw a circle on the side and type “8 mm hole”. Use a connected agent for blind side cuts, ambiguous sketches and conversational edits.
 
 ## Use your agent
 
@@ -128,11 +156,11 @@ The client initiates each tool call. Switching modes queues work for it. In exte
 
 ## MCP contract
 
-- **read_napkin** returns the current revision, recent messages, request_id, intent, token, design when present, commands, measurements and annotated PNG. Wait up to 45 seconds with wait_seconds. A null request_id means no reply is due. Set include_image to false for text-only clients. Supply a sketch_id from history to see that drawing again after a clarification.
+- **read_napkin** returns the current revision, recent messages, request_id, intent, token, design when present, commands, measurements and an annotated PNG when available. Photo sharing is per request. Wait up to 45 seconds with wait_seconds. A null request_id means no reply is due. Set include_image to false for text-only clients. Supply a sketch_id from history to see that drawing again after a clarification.
 - **reply_to_napkin** needs the latest token, request_id and message. For chat requests the server accepts a message alone and rejects geometry. For auto or build requests, use a message alone to answer or ask a question. Supply up to three optional short choices for a question. For edits, pass a complete design, a full commands array, or changes and/or append. On the original example square, clamp with a numeric board field creates the screw clamp. The server checks the token and request ID before applying changes. A failed build keeps the previous model and pending request. Set show_view to iso, top, bottom, front, back, left or right.
 - **view_model** takes the same view names in view and returns a PNG rendered by SolidCraft.
 
-Each stroke has tool, color, image pixels (top left origin) and points. Blank sketches have arbitrary scale and Y up. On a model, hit gives the center ray's first surface intersection in XYZ mm when available. Points project to an XY plane at this height. Use pixels, hit and camera for side views where XY projection is degenerate. Only the visible image and ink are captured, never the surrounding desktop.
+Each stroke has tool, color, image pixels (top left origin) and points. Blank sketches have arbitrary scale and Y up. On a model, hit gives the center ray's first surface intersection in XYZ mm when available. Points project to an XY plane at this height. On side faces use normal and surfacePoints, the marked positions projected onto the tangent plane at hit. Only the visible image and ink are captured, never the surrounding desktop.
 
 A sample design for a small plate with a center hole follows. Width is X, depth is Y, height is Z. The origin is at the bottom center. Disc width is the diameter. A cut goes all the way through. Profiles take an outline of 3 to 64 normalized XY pairs in the range −0.5 to 0.5. A tray also needs wall and layout (open, pair, three or four).
 
@@ -167,6 +195,10 @@ Unsent drafts live only in the open tab. Use one active editing tab. The server 
 
 Run `npm test` for geometry and state tests. Use `npx playwright install chromium` or set CHROME to an existing Chromium executable, then run `npm run ui` for a separate temporary workspace, HTTP and stdio clients, browser drawing, revision checks and all exports.
 
-## License
+## Credits and licenses
+
+Thank you to the [SolidCraft](https://github.com/tangency-labs/solidcraft), [Replicad](https://github.com/sgenoud/replicad), [OpenCascade.js](https://github.com/taucad/opencascade.js) and [Open CASCADE Technology](https://github.com/Open-Cascade-SAS/OCCT) teams. The shared interface uses Three.js, Lucide, Feather and fonts from the DM Sans, Manrope and Caveat projects via Fontsource.
+
+Open **Credits and licenses** in either app’s project menu. See [credits](CREDITS.txt), [Android notices](android/NOTICES.txt) and the matching Android CAD source archive on the [release page](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.5).
 
 Napkincraft is available under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) and the license files in the bundled runtime and CAD folders. Napkincraft is an independent project that uses SolidCraft CLI.

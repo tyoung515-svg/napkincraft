@@ -1,0 +1,33 @@
+Napkincraft for Android uses facilities provided by Open CASCADE Technology.
+The MIT license covers Napkincraft's own code. The separate WebAssembly
+geometry library and its bindings retain their respective licenses.
+
+Replicad 1.2.2 by Steve Genoud and QuaroTech Sàrl (MIT)
+replicad-opencascadejs 1.2.1 (GNU LGPL version 2.1)
+OpenCascade.js 3.1.0 (GNU LGPL version 2.1 with Open CASCADE exception)
+Open CASCADE Technology 8.0.1 (GNU LGPL version 2.1 with Open CASCADE exception)
+
+The APK contains the unmodified single-threaded replicad_single.wasm asset.
+Vite bundles the corresponding JavaScript loader in the CAD worker.
+The library can be changed, replaced and debugged. Reverse engineering
+for debugging changes to the library is permitted. See LGPL-2.1.txt,
+the Open CASCADE exceptions and the other licenses in the APK.
+
+Source and relinking
+Download the matching Napkincraft source and Android CAD source archives
+from https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.5
+
+Upstream build inputs
+https://github.com/sgenoud/replicad/tree/5e4ad9bb5a35bb9ae0571e91c25fa1897ba0570c/packages/replicad-opencascadejs
+https://github.com/taucad/opencascade.js/tree/v3.1.0
+https://github.com/Open-Cascade-SAS/OCCT/tree/b8f597c677811d1f9f4d8a97f5ae2825c0353a42
+
+Use the build instructions in android/README.md. After npm ci, replace
+replicad_single.wasm and the matching replicad_single.js under
+android/node_modules/replicad-opencascadejs/dist, then run android/build.sh.
+Sign your rebuild with your own key. Install it on a test device or emulator.
+
+Dependencies and toolchain notices include Flatbush, opentype.js,
+tiny-inflate, RapidJSON, Emscripten and FreeType.
+Portions of this software are copyright © 2023 The FreeType Project
+(www.freetype.org). All rights reserved.

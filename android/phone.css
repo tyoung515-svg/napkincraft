@@ -1,0 +1,478 @@
+.phone {
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+.phone input,
+.phone textarea,
+.phone .msg {
+  user-select: text;
+}
+.phone #layout {
+  grid-template-rows: 56% 44%;
+  grid-template-columns: minmax(0, 1fr);
+  height: calc(100dvh - 54px);
+}
+.phone header {
+  height: 54px;
+  padding: 0 9px;
+  gap: 3px;
+}
+.phone #project {
+  flex: 1;
+  justify-content: start;
+}
+.phone header .fill {
+  display: none;
+}
+.phone #new,
+.phone #connections {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+@media (min-width: 370px) {
+  .phone #new {
+    font-size: 13px;
+    gap: 2px;
+    width: auto;
+    padding: 6px;
+  }
+}
+.phone #export {
+  height: 40px;
+  margin-left: 4px;
+}
+.phone #expand-chat {
+  width: 31px;
+  height: 31px;
+  font-size: 22px;
+  background: #f2efff;
+  color: #6046de;
+  padding: 6px 6px 0;
+}
+.phone #expand-chat[aria-expanded='true'] {
+  transform: rotate(180deg);
+}
+.phone #chathead {
+  padding: 7px 12px;
+  cursor: pointer;
+  gap: 7px;
+}
+.phone #chathead > svg {
+  display: none;
+}
+.phone #mode {
+  min-height: 35px;
+}
+.phone #mode span {
+  max-width: 112px;
+}
+.phone #tools {
+  top: 0;
+  width: 100%;
+  gap: 0;
+  justify-content: space-between;
+  padding: 3px;
+}
+.phone #tools button {
+  padding: 0;
+  min-width: 0;
+  height: 39px;
+  flex: 1;
+}
+.phone #tools b {
+  display: none;
+}
+.phone #toggle {
+  padding: 3px;
+  gap: 1px;
+  left: 50%;
+  height: 44px;
+}
+.phone #toggle button {
+  padding: 0 7px;
+  font-size: 12px;
+  height: 36px;
+  gap: 3px;
+}
+.phone #toggle button:first-child {
+  font-size: 0;
+  padding: 0 9px;
+}
+.phone #toggle button svg {
+  display: none;
+}
+.phone #toggle button:first-child svg {
+  display: block;
+}
+.phone .topbar,
+.phone .bottom {
+  left: 8px;
+  right: 8px;
+}
+.phone .topbar {
+  top: 8px;
+}
+.phone #fit,
+.phone #versions {
+  width: 43px;
+  height: 41px;
+  gap: 2px;
+  padding: 0;
+}
+.phone #versions svg:first-child {
+  display: none;
+}
+.phone #zoom button,
+.phone #pick-mode button {
+  min-height: 36px;
+}
+.phone #readout {
+  bottom: 9px;
+}
+.phone .measuring .bottom {
+  display: none;
+}
+.phone #attach span {
+  display: inline;
+}
+.phone #attach {
+  max-width: 38%;
+  padding: 5px;
+  font-size: 12px;
+}
+.phone #attach span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phone #compose {
+  padding: 6px 10px 9px;
+}
+.phone #send,
+.phone #build {
+  min-height: 40px;
+}
+.phone #box textarea {
+  height: 34px;
+}
+.phone .suggestions button,
+.phone .edit-view {
+  min-height: 36px;
+}
+.phone #menu button {
+  min-height: 43px;
+}
+.phone #menu .swatch {
+  min-height: 32px;
+  width: 32px;
+}
+.phone #paint-panel {
+  top: 56px;
+  padding: 7px;
+}
+.phone #paint-swatches {
+  max-width: 100%;
+  gap: 5px;
+}
+.phone #paint-swatches button {
+  width: 25px;
+  height: 25px;
+}
+.phone #paint-detail {
+  font-size: 11px;
+}
+.phone #paint-panel .row:last-child {
+  justify-content: flex-end;
+}
+.phone #paint-value {
+  margin-right: auto;
+}
+.phone #paint-swatches {
+  order: -1;
+  justify-content: center;
+  flex: 1 0 100%;
+}
+.phone #paint-panel select {
+  height: 34px;
+}
+.phone #details .phone-ai {
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: normal;
+}
+.phone .phone-ai label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+.phone .phone-ai input,
+.phone .phone-ai select {
+  width: 100%;
+  font-size: 16px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+}
+.phone .phone-ai small {
+  color: var(--mute);
+}
+.phone .phone-ai p {
+  margin: 0;
+}
+.phone dialog {
+  width: min(95vw, 450px);
+  max-height: 95dvh;
+  overflow: auto;
+}
+.phone.conversation #layout {
+  grid-template-rows: 0 100%;
+}
+.phone.conversation main {
+  visibility: hidden;
+}
+.phone.conversation .topbar,
+.phone.conversation .bottom {
+  visibility: hidden;
+}
+@media (max-width: 359px) {
+  .phone #toggle button {
+    padding: 0 4px;
+  }
+  .phone #toggle button:first-child {
+    padding: 0 3px;
+  }
+  .phone #attach span {
+    display: none;
+  }
+  .phone #paint-detail {
+    display: none;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .phone #layout {
+    grid-template-rows: 36% 64%;
+  }
+  .phone.conversation #layout {
+    grid-template-rows: 0 100%;
+  }
+}
+@media (orientation: landscape) and (min-width: 610px) {
+  .phone #layout {
+    grid-template-columns: minmax(0, 1fr) min(44vw, 345px);
+    grid-template-rows: 100%;
+  }
+  .phone #expand-chat {
+    display: none;
+  }
+  .phone #chathead {
+    cursor: default;
+    pointer-events: none;
+  }
+  .phone #mode {
+    pointer-events: auto;
+  }
+  .phone #thread {
+    padding: 8px;
+  }
+  .phone .foot {
+    display: none;
+  }
+  .phone #box {
+    padding: 6px;
+  }
+  .phone #new {
+    width: auto;
+  }
+  .phone #compose {
+    padding: 3px 7px;
+  }
+}
+.phone #mesh {
+  filter: none;
+}
+.phone #loading {
+  width: max-content;
+  max-width: 88%;
+  font-size: 14px;
+}
+.phone button,
+.phone a {
+  touch-action: manipulation;
+}
+.phone #hint {
+  width: 84%;
+  font-size: 26px;
+}
+.phone #error {
+  overflow-wrap: anywhere;
+}
+.phone .brand img {
+  width: 31px;
+}
+.phone #thread {
+  padding: 10px 14px 3px;
+}
+.phone .msg {
+  margin-bottom: 9px;
+}
+.phone .author {
+  margin-bottom: 3px;
+}
+.phone .suggestions {
+  gap: 5px;
+}
+.phone .suggestions button {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.phone .app-choices {
+  display: grid;
+  gap: 8px;
+}
+.phone .app-choices button {
+  background: #f6f5fc;
+  display: grid;
+  text-align: left;
+  justify-content: stretch;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid #e6e3f3;
+  white-space: normal;
+}
+.phone .app-choices strong {
+  font: 700 16px Manrope;
+}
+.phone .app-choices button:active {
+  background: var(--pale);
+}
+.phone .app-choices button::after {
+  content: '›';
+  grid-column: 2;
+  grid-row: 1/3;
+  align-self: center;
+  justify-self: end;
+  color: #6b53df;
+  font-size: 24px;
+}
+.phone .app-choices small {
+  font-size: 13px;
+  grid-column: 1;
+}
+.phone .app-choices #api-settings {
+  background: white;
+}
+.phone #exchange {
+  padding: 21px;
+  line-height: 1.45;
+}
+#exchange p {
+  margin: 12px 0;
+}
+#exchange details {
+  margin: 8px 0 14px;
+}
+#exchange summary {
+  color: var(--purple);
+  font-weight: 650;
+}
+#exchange pre,
+#review {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  max-height: 24dvh;
+  overflow: auto;
+}
+#exchange pre {
+  font: 13px DM;
+  background: #f3f4f8;
+  padding: 10px;
+  border-radius: 9px;
+}
+#exchange .row {
+  gap: 7px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#exchange button {
+  min-height: 43px;
+}
+#exchange #share-app,
+#exchange #apply-reply {
+  background: var(--purple);
+}
+#paste-reply {
+  color: var(--purple);
+  background: var(--pale);
+  width: 100%;
+}
+#exchange textarea {
+  margin: 10px 0 0;
+  height: 66px;
+  border: 1px solid var(--line);
+  padding: 9px;
+  border-radius: 9px;
+  user-select: text;
+}
+#exchange textarea:focus {
+  border-color: var(--purple);
+}
+#review {
+  margin: 8px 0 14px;
+  font-weight: 550;
+}
+#exchange .include-photo:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  background: #f6f5fc;
+  border-radius: 10px;
+  font-weight: 600;
+}
+#exchange .include-photo img {
+  height: 64px;
+  width: 64px;
+  object-fit: contain;
+  margin-left: auto;
+}
+#exchange .include-photo input {
+  width: 22px;
+  height: 22px;
+  accent-color: #6046de;
+}
+#photo-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  margin-bottom: 5px;
+  padding: 4px 8px;
+  background: #f4f2ff;
+  color: #413879;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 12px;
+}
+#photo-option input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: #6046de;
+}
+#photo-option img {
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.phone .photo-receipt {
+  font-size: 12px;
+  font-weight: 600;
+  color: #514397;
+}

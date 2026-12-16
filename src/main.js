@@ -1,3 +1,7 @@
+import credits from '../CREDITS.txt?raw'
+import { version } from '../package.json'
+import * as desktop from './desktop.js'
+import { request, phone } from './platform.js'
 import { colorTool } from './paint.js'
 import { round, clampingSquare } from './design.js'
 import { openConnections } from './connections.js'
@@ -29,6 +33,7 @@ import {
   Check,
   Plug,
   FolderOpen,
+  ImagePlus,
   ArrowLeft
 } from 'lucide'
 import { viewport } from './view.js'
@@ -61,6 +66,7 @@ const icons = {
   Check,
   Plug,
   FolderOpen,
+  ImagePlus,
   ArrowLeft
 }
 const icon = (name) => createElement(icons[name])
@@ -84,7 +90,7 @@ function error(msg) {
   $('#error').textContent = msg
 }
 async function fetchOk(url, opts) {
-  const r = await fetch(url, opts)
+  const r = await request(url, opts)
   if (!r.ok) throw Error((await r.json()).error)
   return r
 }
@@ -106,16 +112,19 @@ function ready() {
   const empty = busy || (!note.value.trim() && !markCount)
   $('#send').disabled = empty || !!(state?.pending && state.messages.at(-1)?.intent !== 'chat')
   $('#build').disabled = empty || !!state?.pending
-  $('#hint').hidden = !!state?.current || !!markCount || busy
+  $('#hint').hidden = !!state?.current || !!state?.photo || !!markCount || busy
   $('#hint').textContent = 'Sketch a shape to get started'
   $('#attach span').textContent = markCount
     ? markCount + (markCount === 1 ? ' stroke' : ' strokes')
     : state?.current
       ? 'Mark up view'
-      : 'Sketchpad'
+      : state?.photo
+        ? 'Photo'
+        : 'Sketchpad'
 }
 const ink = pad($('#ink'), $('#mesh'), view, (count, color, undo, redo) => {
   markCount = count
+  phone?.keepScale(count)
   $('#color span').style.background = color
   $('#undo').disabled = !undo
   $('#redo').disabled = !redo
@@ -153,6 +162,7 @@ function draw(yes) {
   )
   if (!state.current) $('#guide').textContent = ''
   if (!yes) view.zoom(1)
+  if (yes) phone?.showPad()
   ready()
 }
 function modal(title, info, label, done, large = false) {
@@ -187,7 +197,9 @@ function popup(anchor, rows) {
     if (i) b.prepend(icon(i))
     if (link) {
       b.href = fn
-      b.download = fn.endsWith('.zip') ? fn.split('/').pop() : state.name + '.' + fn.split('/').pop()
+      b.download = fn.endsWith('.zip')
+        ? fn.split('/').pop()
+        : state.name + (fn.endsWith('/portable') ? '.napkin.json' : '.' + fn.split('/').pop())
     } else b.onclick = fn
     menu.append(b)
   }
@@ -207,6 +219,26 @@ document.addEventListener('keydown', (e) => {
     e.shiftKey ? ink.redo() : ink.undo()
   }
 })
+function showCredits() {
+  const panel = el('section', credits.trim(), 'credits')
+  const more = el('details')
+  more.append(el('summary', 'View license texts'))
+  const body = el('pre', 'Loading…')
+  more.append(body)
+  more.addEventListener('toggle', async () => {
+    if (!more.open || body.dataset.loaded) return
+    try {
+      const response = await fetch('/licenses.txt')
+      if (!response.ok) throw Error()
+      body.textContent = await response.text()
+      body.dataset.loaded = 'true'
+    } catch {
+      body.textContent = 'Could not open the license file. See the notices included in the package.'
+    }
+  })
+  panel.append(more)
+  modal('Credits · ' + version, panel, 'Done')
+}
 function nameProject(action) {
   const input = el('input')
   input.value = action === 'new' ? 'Untitled project' : state.name
@@ -214,17 +246,24 @@ function nameProject(action) {
   input.maxLength = 70
   modal(
     action === 'new' ? 'New project' : 'Rename project',
-    input,
-    action === 'new' ? 'Create' : 'Rename',
+    action === 'new'
+      ? phone
+        ? phone.projectChoices(input)
+        : desktop.projectChoices(input, update, error, icon)
+      : input,
+    action === 'new' ? 'Start blank' : 'Rename',
     () => update({ action, name: input.value })
   )
-  input.select()
+  if (!phone || action !== 'new') input.select()
 }
 $('#new').onclick = () => confirmDraft(() => nameProject('new'))
 $('#project').onclick = (e) =>
   popup(e.currentTarget, [
+    ...(state.photo && state.current ? [['Trace photo again', () => restore(null), 'Pencil']] : []),
     ['Rename project', () => nameProject('rename'), 'Pencil'],
+    ['New example mug', () => confirmDraft(() => update({ action: 'mug' })), 'Box'],
     ['New glue-up jig', () => confirmDraft(() => update({ action: 'square' })), 'Box'],
+    ['Credits and licenses', showCredits],
     null,
     ...state.projects.map((p) => [
       p.name,
@@ -234,16 +273,23 @@ $('#project').onclick = (e) =>
     ])
   ])
 $('#export').onclick = (e) =>
-  popup(e.currentTarget, [
-    ...(state.versions.find((v) => v.id === state.current)?.kit
-      ? [['Print kit (.zip)', '/examples/Napkincraft-Screw-Clamp.zip', 'Download'], null]
-      : []),
-    ...['SolidCraft (.sc)', 'STEP (.step)', 'STL (.stl)', '3MF (.3mf)', 'Script (.json)'].map((name) => [
-      name,
-      '/model/' + state.current + '/' + name.split('.')[1].slice(0, -1),
-      'Download'
-    ])
-  ])
+  phone
+    ? popup(e.currentTarget, phone.exports(state, error))
+    : popup(e.currentTarget, [
+        ...(state.versions.find((v) => v.id === state.current)?.kit
+          ? [['Print kit (.zip)', '/examples/Napkincraft-Screw-Clamp.zip', 'Download'], null]
+          : []),
+        ...(!state.source && state.versions.find((v) => v.id === state.current)?.design
+          ? [['Napkincraft (.json)', '/model/' + state.current + '/portable', 'Download']]
+          : []),
+        ...[
+          'SolidCraft (.sc)',
+          'STEP (.step)',
+          'STL (.stl)',
+          '3MF (.3mf)',
+          ...(state.source ? [] : ['Script (.json)'])
+        ].map((name) => [name, '/model/' + state.current + '/' + name.split('.')[1].slice(0, -1), 'Download'])
+      ])
 const restore = (key) => {
   if (key !== state.current) confirmDraft(() => update({ action: 'restore', key }))
 }
@@ -305,7 +351,8 @@ function connect() {
   info.append(el('code', location.origin + '/mcp'))
   modal('Connect an MCP agent', info, 'Use MCP', () => update({ action: 'mode', mode: 'mcp' }))
 }
-$('#connections').onclick = () => openConnections(state, update, fetchOk)
+$('#connections').onclick = () =>
+  phone ? phone.connect(modal, update) : openConnections(state, update, fetchOk)
 $('#mode').onclick = (e) =>
   popup(e.currentTarget, [
     ...state.connections
@@ -334,7 +381,7 @@ $('#mode').onclick = (e) =>
         ]
       : []),
     ['Local tools', () => update({ action: 'mode', mode: 'local' }), 'Box', state.mode === 'local'],
-    ['Connect MCP agent', connect, 'Plug', state.mode === 'mcp']
+    ...(phone ? [] : [['Connect MCP agent', connect, 'Plug', state.mode === 'mcp']])
   ])
 $('#cancel').onclick = () => update({ action: 'cancel' })
 function sketch() {
@@ -391,7 +438,9 @@ function renderChat() {
           (kit ? ' · ' + kit.board + ' mm boards' : ''),
         'measured'
       )
-      summary.title = 'Overall dimensions measured by SolidCraft'
+      summary.title = phone
+        ? 'Overall dimensions on this device'
+        : 'Overall dimensions measured by SolidCraft'
       item.append(summary)
     }
     if (show && version && version === state.current && !state.pending) {
@@ -422,17 +471,40 @@ function renderChat() {
     if (m.role === 'agent') agent(m.message, m.version, m.show_view, m.remote, m.assistant)
     else {
       const block = el('div', '', 'msg user')
-      if (m.example || m.strokesCount) {
+      if (m.example || m.strokesCount || m.photoLocal || (m.photoSent && !m.source) || (phone && m.image)) {
         const img = m.example ? sketch() : el('img')
         if (!m.example) {
-          img.src = '/picture/' + m.key
+          img.src = phone ? m.image : '/picture/' + m.key
           img.alt = 'Submitted sketch'
         }
         img.onclick = () => modal('Your sketch', img.cloneNode(true), 'Close', null, true)
         block.append(img)
       }
+      if (phone && m.mode === 'ai:phone' && (m.image || m.photoSent))
+        block.append(
+          el('div', m.photoSent ? 'Photo sent to DeepSeek' : 'Image kept on phone', 'photo-receipt')
+        )
+      if (!phone && (m.photoSent || m.photoLocal))
+        block.append(
+          el(
+            'div',
+            m.photoSent
+              ? m.mode === 'mcp'
+                ? 'Photo shared with MCP'
+                : 'Photo sent to agent'
+              : 'Photo kept on computer',
+            'photo-receipt'
+          )
+        )
       block.append(el('div', m.message))
-      if (state.mode === 'local' && m.key && m.mode !== 'mcp' && m.strokesCount && m.intent !== 'chat') {
+      if (
+        state.mode === 'local' &&
+        !phone &&
+        m.key &&
+        m.mode !== 'mcp' &&
+        m.strokesCount &&
+        m.intent !== 'chat'
+      ) {
         const index = state.versions.findIndex((v) => v.id === m.source)
         const from = index < 0 ? 'sketch' : 'V' + (index + 1)
         const retry = el('button', 'Rebuild from ' + from, 'retry')
@@ -495,7 +567,7 @@ function renderChat() {
     links.append(check, files)
     thread.append(links)
   }
-  if (JSON.stringify(active?.design) === JSON.stringify(clampingSquare)) {
+  if (!phone && JSON.stringify(active?.design) === JSON.stringify(clampingSquare)) {
     const links = el('div', '', 'suggestions')
     const instructions = el('a', 'Clamp placement')
     instructions.href = '/examples/Glue-up.png'
@@ -512,10 +584,23 @@ function renderChat() {
     }
     thread.append(links)
   }
-  if (!state.pending && active?.design && state.mode === 'local') {
+  if (
+    !state.pending &&
+    !state.source &&
+    active?.design &&
+    state.mode === 'local' &&
+    !['loft', 'revolve', 'sphere'].includes(active.design.shape)
+  ) {
     const tray = state.versions.find((v) => v.id === state.current)?.design?.shape === 'tray'
     const suggestions = el('div', '', 'suggestions')
-    for (const label of ['Make it taller', tray ? 'Four compartments' : 'Make it wider', 'Mark up view']) {
+    const handle = active.design.ops?.find((o) => o.op === 'handle')
+    for (const label of handle
+      ? ['Move handle to ' + (handle.side === 'left' ? 'right' : 'left'), 'Remove handle']
+      : [
+          'Make it taller',
+          tray ? 'Four compartments' : 'Make it wider',
+          ...(phone ? [] : ['Mark up view'])
+        ]) {
       const button = el('button', label)
       button.onclick = () => {
         if (label === 'Mark up view') draw(true)
@@ -554,6 +639,7 @@ async function render(next) {
   $('#send').replaceChildren(icon('MessagesSquare'), live ? 'Ask only' : 'Chat')
   $('#send').title = live ? 'Ask without editing (Ctrl or ⌘ + Enter)' : 'Chat without editing (Enter)'
   $('#build').replaceChildren(icon(live ? 'ArrowUp' : 'Box'), live ? 'Send' : 'Build')
+  if (phone?.selectedApp(state.mode)) $('#build').replaceChildren(icon('ArrowUp'), 'Share')
   $('#build').title = live
     ? 'Send a message or request a change (Enter)'
     : 'Build a revision (Ctrl or ⌘ + Enter)'
@@ -584,13 +670,15 @@ async function render(next) {
   }
   note.placeholder = 'Ask a question or describe a change…'
   if (changed) {
+    phone?.showPad()
     const data = state.current
       ? await (await fetchOk('/model/' + state.current + '/stl')).arrayBuffer()
       : null
     const orientation = state.versions.find((v) => v.id === state.current)?.show_view
     paint.close()
-    ink.reset(!!state.current)
     view.load(data, viewNames[orientation])
+    await ink.reference(!state.current && state.photo)
+    ink.reset(!!state.current)
     const colors = state.versions.find((v) => v.id === state.current)?.colors
     if (colors?.length) await view.preparePaint(state.current, colors)
     loaded = state.current
@@ -606,13 +694,20 @@ async function render(next) {
     view.orient(viewNames[state.messages.at(-1).show_view])
   if (!state.pending && !state.current) $('#guide').textContent = ''
   renderChat()
+  if (phone) phone.syncPhoto(state)
+  else desktop.syncPhoto(state, profile)
+  phone?.syncExchange(state, update)
   ready()
 }
 async function update(body) {
   if (busy) return
   busy = true
+  if (phone) phone.wait(true)
   error('')
-  const talking = body?.action === 'send' && (state.mode === 'bob' || state.mode.startsWith('ai:'))
+  const talking =
+    body?.action === 'send' &&
+    !phone?.selectedApp(state.mode) &&
+    (state.mode === 'bob' || state.mode.startsWith('ai:'))
   if (talking) {
     const thread = $('#thread')
     const sent = el('div', body.request.text || 'Sketch', 'msg user')
@@ -628,7 +723,7 @@ async function update(body) {
   $('#loading').hidden = !(
     !state ||
     body?.request?.intent === 'build' ||
-    ['retry', 'restore', 'clamp', 'paint'].includes(body?.action)
+    ['retry', 'restore', 'clamp', 'paint', 'import', 'mug'].includes(body?.action)
   )
   ready()
   try {
@@ -645,25 +740,30 @@ async function update(body) {
       (body?.request?.intent === 'auto' && next.current === state.current)
     )
       note.value = ''
-    else if (['send', 'new', 'switch', 'restore', 'retry', 'square', 'clamp'].includes(body?.action)) {
+    else if (
+      ['send', 'new', 'import', 'switch', 'restore', 'retry', 'square', 'mug', 'clamp'].includes(body?.action)
+    ) {
       note.value = ''
       ink.reset(!!next.current)
       if (next.current && body.action === 'send') draw(false)
     }
+    if (phone && body?.action === 'cancel-share') note.value = state.exchange.request.text
     await render(next)
   } catch (e) {
     if (talking) {
       note.value = body.request.text
       renderChat()
     }
+    phone?.showError(e.message)
     error(e.message)
   } finally {
     if (talking) {
       note.readOnly = false
       $('#ink').style.pointerEvents = ''
-      note.focus()
+      if (!phone) note.focus()
     }
     busy = false
+    if (phone) phone.wait(false)
     $('#loading').hidden = true
     ready()
   }
@@ -678,22 +778,31 @@ note.onkeydown = (e) => {
   }
 }
 function submit(intent) {
+  if (phone) note.blur()
   if (
     state.mode.startsWith('ai:') &&
     !state.connections.some((a) => !a.locked && 'ai:' + a.id === state.mode)
   )
     return $('#connections').click()
-  update({ action: 'send', request: { ...ink.capture(note.value.trim(), state.current), intent } })
+  const request = { ...ink.capture(note.value.trim(), state.current), intent }
+  if (phone ? phone.takePhotoConsent() : $('#send-photo')?.checked) {
+    request.sharePhoto = true
+    if (!phone) $('#send-photo').checked = false
+  }
+  update({ action: 'send', request })
 }
 $('#send').onclick = () => submit('chat')
 $('#build').onclick = () => submit(state.mode === 'local' ? 'build' : 'auto')
+if (phone) phone.setup()
 await update()
-setInterval(async () => {
-  if (busy) return
-  try {
-    const token = await (await fetchOk('/token')).text()
-    if (token !== state?.token) await update()
-  } catch {
-    error('Connection lost. Check that Napkincraft is running.')
-  }
-}, 1200)
+if (phone) phone.listenForFiles(update)
+if (!phone)
+  setInterval(async () => {
+    if (busy) return
+    try {
+      const token = await (await fetchOk('/token')).text()
+      if (token !== state?.token) await update()
+    } catch {
+      error('Connection lost. Check that Napkincraft is running.')
+    }
+  }, 1200)

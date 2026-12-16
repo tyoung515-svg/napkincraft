@@ -1,3 +1,4 @@
+import { phone } from './platform.js'
 import { round } from './design.js'
 const colors = [
   '#25283b',
@@ -12,7 +13,8 @@ const colors = [
 ]
 export function pad(canvas, mesh, view, changed) {
   const ctx = canvas.getContext('2d')
-  let strokes = [],
+  let photo,
+    strokes = [],
     active,
     tool = 'pen',
     color = colors[0],
@@ -38,6 +40,13 @@ export function pad(canvas, mesh, view, changed) {
   }
   function paint() {
     ctx.clearRect(0, 0, canvas.width, canvas.height)
+    if (photo && canvas.clientHeight && canvas.width) {
+      const top = Math.min(canvas.height * 0.4, (50 * canvas.height) / canvas.clientHeight)
+      const scale = Math.min(canvas.width / photo.width, (canvas.height - top) / photo.height)
+      const w = photo.width * scale,
+        h = photo.height * scale
+      ctx.drawImage(photo, (canvas.width - w) / 2, top + (canvas.height - top - h) / 2, w, h)
+    }
     ctx.lineCap = ctx.lineJoin = 'round'
     ctx.lineWidth = (2.8 * canvas.width) / canvas.clientWidth
     for (const s of [...strokes, ...(active ? [active] : [])]) {
@@ -75,7 +84,7 @@ export function pad(canvas, mesh, view, changed) {
     paint()
   }
   canvas.onpointerup = (e) => {
-    if (!active) return
+    if (!active || !e.isPrimary || !canvas.hasPointerCapture(e.pointerId)) return
     canvas.onpointermove(e)
     const s = active
     active = null
@@ -104,7 +113,8 @@ export function pad(canvas, mesh, view, changed) {
     const map = ([x, y]) => [round(x), round(y)]
     return {
       text,
-      image: shot.toDataURL(),
+      ...(photo ? { photo: true } : {}),
+      image: photo && phone ? shot.toDataURL('image/jpeg', 0.91) : shot.toDataURL(),
       camera: model ? view.project([[0.5, 0.5]]).camera : null,
       strokes: strokes.map(({ uv, color, tool }) => {
         if (tool === 'circle') {
@@ -126,11 +136,12 @@ export function pad(canvas, mesh, view, changed) {
             [x, y]
           ]
         }
-        const { points, hit } = view.project(uv)
+        const { points, hit, surface } = view.project(uv)
         return {
           tool,
           color,
           hit,
+          ...surface,
           points: points.map(map),
           pixels: uv.map(([u, v]) => map([u * shot.width, v * shot.height]))
         }
@@ -139,6 +150,14 @@ export function pad(canvas, mesh, view, changed) {
   }
   return {
     capture,
+    async reference(data) {
+      photo = null
+      if (!data) return
+      const image = new Image()
+      image.src = data
+      await image.decode()
+      photo = image
+    },
     colors,
     choose: (c) => {
       color = c
@@ -166,7 +185,7 @@ export function pad(canvas, mesh, view, changed) {
       strokes = []
       history = []
       future = []
-      color = colors[markup ? 1 : 0]
+      color = colors[markup || photo ? 1 : 0]
       paint()
     },
     count: () => strokes.length
