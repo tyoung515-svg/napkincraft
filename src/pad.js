@@ -17,9 +17,12 @@ export function pad(canvas, mesh, view, changed) {
     strokes = [],
     active,
     tool = 'pen',
-    color = colors[0],
+    color,
     history = [],
     future = []
+  // Only the automatic pencil follows the paper. Explicit swatches stay literal.
+  const dark = () => document.documentElement.dataset.theme === 'dark'
+  const inkColor = (choice) => choice ?? (dark() ? colors.at(-1) : colors[0])
   const pos = (e) => {
     const r = canvas.getBoundingClientRect()
     return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
@@ -50,10 +53,19 @@ export function pad(canvas, mesh, view, changed) {
     ctx.lineCap = ctx.lineJoin = 'round'
     ctx.lineWidth = (2.8 * canvas.width) / canvas.clientWidth
     for (const s of [...strokes, ...(active ? [active] : [])]) {
-      ctx.strokeStyle = s.color
-      ctx.stroke(path(s))
+      const tint = inkColor(s.color)
+      const line = path(s)
+      if (tint === (dark() ? colors[0] : colors.at(-1))) {
+        ctx.save()
+        ctx.lineWidth *= 1.6
+        ctx.strokeStyle = dark() ? '#b8bddb' : '#676b80'
+        ctx.stroke(line)
+        ctx.restore()
+      }
+      ctx.strokeStyle = tint
+      ctx.stroke(line)
     }
-    changed(strokes.length, color, history.length, future.length)
+    changed(strokes.length, inkColor(color), history.length, future.length)
   }
   function set(next) {
     history.push(strokes)
@@ -106,7 +118,7 @@ export function pad(canvas, mesh, view, changed) {
     shot.width = Math.round(mesh.width * scale)
     shot.height = Math.round(mesh.height * scale)
     const c = shot.getContext('2d')
-    c.fillStyle = '#fafafc'
+    c.fillStyle = getComputedStyle(canvas).getPropertyValue('--paper').trim()
     c.fillRect(0, 0, shot.width, shot.height)
     if (model) c.drawImage(mesh, 0, 0, shot.width, shot.height)
     c.drawImage(canvas, 0, 0, shot.width, shot.height)
@@ -139,7 +151,7 @@ export function pad(canvas, mesh, view, changed) {
         const { points, hit, surface } = view.project(uv)
         return {
           tool,
-          color,
+          color: inkColor(color),
           hit,
           ...surface,
           points: points.map(map),
@@ -150,6 +162,7 @@ export function pad(canvas, mesh, view, changed) {
   }
   return {
     capture,
+    paint,
     async reference(data) {
       photo = null
       if (!data) return
@@ -185,7 +198,7 @@ export function pad(canvas, mesh, view, changed) {
       strokes = []
       history = []
       future = []
-      color = colors[markup || photo ? 1 : 0]
+      color = markup || photo ? colors[1] : undefined
       paint()
     },
     count: () => strokes.length

@@ -14,6 +14,7 @@ await copyFile(root + 'public/mark.svg', root + 'android/build/site/mark.svg')
 
 // Collect the phone bundle's own dependencies even when built without a desktop pack.
 const site = root + 'android/build/site/'
+await copyFile(root + 'public/theme.js', site + 'theme.js')
 const read = (name) => readFile(root + name, 'utf8')
 const sections = [await read('android/NOTICES.txt')]
 for (const [prefix, shared] of [

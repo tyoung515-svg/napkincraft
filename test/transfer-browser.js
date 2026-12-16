@@ -57,6 +57,7 @@ try {
   await wait('#versions:has-text("V2")')
   const next = await get()
   assert.equal(next.versions.at(-1).design.ops[0].side, 'right')
+  await page.locator('#loading').waitFor({ state: 'hidden' })
   await choose('photo', 'public/examples/Glue-up.png')
   await wait('#attach:has-text("Photo")')
   await click('#mode')

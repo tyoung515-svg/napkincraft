@@ -64,6 +64,11 @@ const expect = async (s, text) => page.locator(s).filter({ hasText: text }).firs
 try {
   await page.goto('http://127.0.0.1:14419')
   await expect('#project', 'Workbench tray')
+  await tap('#appearance')
+  await tap('#menu button:has-text("Dark")')
+  await page.reload()
+  await expect('#project', 'Workbench tray')
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark')
   await tap('#new')
   await page.fill('#details input', 'Bracket')
   await tap('#ok')

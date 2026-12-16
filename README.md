@@ -4,7 +4,7 @@
 
 You know what needs to fit on your workbench. You might have a drawing on a scrap of paper, a few measurements, and no idea which CAD command to use. Napkincraft lets you draw the shape and explain what it should do. Your agent asks about the details, then you can rotate, measure and mark up the model. Desktop uses SolidCraft. Android builds the part on your phone using Replicad and Open CASCADE Technology.
 
-[Download Android APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.5/Napkincraft-0.1.5-Android-preview.apk) · [Desktop downloads](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.5) · [Watch the 54-second walkthrough](https://canopyseeds.com/knowledge/napkincraft/) · [Screenshots](docs/screenshots) · [Build from source](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Download Android APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.6/Napkincraft-0.1.6-Android-preview.apk) · [Desktop downloads](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6) · [Watch the 54-second walkthrough](https://canopyseeds.com/knowledge/napkincraft/) · [Screenshots](docs/screenshots) · [Build from source](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 | Draw the idea | Mark up the first model | Check the revision |
 | --- | --- | --- |
@@ -16,9 +16,15 @@ In the walkthrough, a workbench tray starts as three rough boxes. An agent asks 
 
 Napkincraft helps translate an idea into CAD. **Engineering judgment stays with you.** Check dimensions, clearances, materials, loads and manufacturing limits. A closed solid or a successful slice alone cannot tell you how the part will perform.
 
+## Choose your theme
+
+Use the sun or moon beside **AI connections** on the top bar. **System** follows your device, or select **Dark** or **Light** to keep one theme. The preference stays on this device. The automatic pencil contrasts with the paper. Your selected ink, reference photos and model colors keep their original colors.
+
+![Napkincraft desktop in dark mode](docs/screenshots/10-dark-mode.png)
+
 ## Start on Android
 
-Install the [signed Android preview](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.5/Napkincraft-0.1.5-Android-preview.apk) on Android 10 or newer with a recent System WebView and WebGL 2. No PC or AI account is required. If you already have the signed preview, install over it to keep your projects. Export important designs before upgrading.
+Install the [signed Android preview](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.6/Napkincraft-0.1.6-Android-preview.apk) on Android 10 or newer with a recent System WebView and WebGL 2. No PC or AI account is required. If you already have the signed preview, install over it to keep your projects. Export important designs before upgrading.
 
 Tap **+ New** to take a photo, open a part or start a sketch. Work offline in Local mode, connect an API profile or exchange messages manually with your Claude or Gemini app. See the [Android guide](android/README.md) for setup, privacy and limitations.
 
@@ -46,13 +52,13 @@ Pictures stay local by default. With External MCP or a compatible API connection
 
 ## Install the desktop preview
 
-Pick the file for your system from the [0.1.5 release](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.5). Desktop packages include Node.js 24.24.0, SolidCraft CLI 0.66.0 and the built app. You need a WebGL 2 browser. No provider account is required for the local tools.
+Pick the file for your system from the [0.1.6 release](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6). Desktop packages include Node.js 24.24.0, SolidCraft CLI 0.66.0 and the built app. You need a WebGL 2 browser. No provider account is required for the local tools.
 
 | System | Package | Start |
 | --- | --- | --- |
 | Windows x64 or ARM64 | Windows Setup EXE for your processor | Install for your user and open **Napkincraft** from Start. |
 | macOS Apple silicon or Intel | Matching macOS ZIP | Unzip, move **Napkincraft.app** to Applications and open it. |
-| Arch Linux or CachyOS x64 | `napkincraft-0.1.5-1-x86_64.pkg.tar.zst` | Install with `sudo pacman -U ./napkincraft-0.1.5-1-x86_64.pkg.tar.zst` and open the application menu. |
+| Arch Linux or CachyOS x64 | `napkincraft-0.1.6-1-x86_64.pkg.tar.zst` | Install with `sudo pacman -U ./napkincraft-0.1.6-1-x86_64.pkg.tar.zst` and open the application menu. |
 | Linux x64 with glibc | Linux tar.gz | Extract the folder and run `./napkincraft/napkincraft` in a terminal. |
 
 These are unsigned preview packages. Windows or macOS may warn or block launch. The Mac app has not been notarized. Verify downloads against the accompanying SHA256SUMS file. The source and npm routes below are alternatives for users who build locally.
@@ -64,7 +70,7 @@ The app runs on your computer and opens [the pad](http://127.0.0.1:4318). Deskto
 If you already have Node.js 22.12+ and [SolidCraft CLI](https://solidcraft.io/download/) on PATH, install the supplied tarball. The npm package bundles its JavaScript runtime dependencies and compiled UI. It does not fetch models or include a shared account.
 
 ```sh
-npm install --global ./napkincraft-0.1.5.tgz
+npm install --global ./napkincraft-0.1.6.tgz
 napkincraft --doctor
 napkincraft
 ```
@@ -199,6 +205,6 @@ Run `npm test` for geometry and state tests. Use `npx playwright install chromiu
 
 Thank you to the [SolidCraft](https://github.com/tangency-labs/solidcraft), [Replicad](https://github.com/sgenoud/replicad), [OpenCascade.js](https://github.com/taucad/opencascade.js) and [Open CASCADE Technology](https://github.com/Open-Cascade-SAS/OCCT) teams. The shared interface uses Three.js, Lucide, Feather and fonts from the DM Sans, Manrope and Caveat projects via Fontsource.
 
-Open **Credits and licenses** in either app’s project menu. See [credits](CREDITS.txt), [Android notices](android/NOTICES.txt) and the matching Android CAD source archive on the [release page](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.5).
+Open **Credits and licenses** in either app’s project menu. See [credits](CREDITS.txt), [Android notices](android/NOTICES.txt) and the matching Android CAD source archive on the [release page](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6).
 
 Napkincraft is available under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) and the license files in the bundled runtime and CAD folders. Napkincraft is an independent project that uses SolidCraft CLI.

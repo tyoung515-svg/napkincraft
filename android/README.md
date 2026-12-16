@@ -2,9 +2,15 @@
 
 A standalone, signed preview for Android 10 or later with a recent Android System WebView and WebGL 2. The APK contains the sketchpad, local planner, 3D viewer, fonts and CAD engine. Local mode works in airplane mode. There is no desktop server to run.
 
-[Download the signed preview APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.5/Napkincraft-0.1.5-Android-preview.apk) · [Release files and checksums](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.5)
+[Download the signed preview APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.6/Napkincraft-0.1.6-Android-preview.apk) · [Release files and checksums](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6)
 
 This app uses Open CASCADE Technology through Replicad and OpenCascade.js. Open the project menu and tap **Credits and licenses** to read the notices offline.
+
+## Choose your theme
+
+Tap the sun or moon next to the plug in the top bar. **System** follows Android’s theme. **Dark** and **Light** stay selected across restarts.
+
+<img src="../docs/screenshots/11-android-dark.png" alt="Android appearance menu on the example mug" width="300">
 
 ## First part
 
@@ -65,7 +71,7 @@ Imported photos and designs, submitted sketches, messages and revisions are save
 
 ## How it differs from the desktop edition
 
-The Android app uses Replicad and Open CASCADE in a local worker. Desktop 0.1.5 and Android share the design vocabulary, modeling instructions, sketchpad, measurements and viewer. On desktop, use **New project → Open a design** to import JSON from Android and **Export → Napkincraft (.json)** to take the edited part back. Whole-part color transfers. Face colors and project history stay on the original device. Use STEP for unsupported operations. It supports single solids. Fillets and edge finishes can differ between kernels. Part and face colors persist in the project and JSON. STEP and STL exports are geometric. Desktop-only features include SolidCraft scripts and native files, multi-part screw clamps, 3MF, external MCP hosting and OAuth. Verify dimensions, fit, loads and materials before making a physical part.
+The Android app uses Replicad and Open CASCADE in a local worker. Desktop 0.1.6 and Android share the design vocabulary, modeling instructions, sketchpad, measurements and viewer. On desktop, use **New project → Open a design** to import JSON from Android and **Export → Napkincraft (.json)** to take the edited part back. Whole-part color transfers. Face colors and project history stay on the original device. Use STEP for unsupported operations. It supports single solids. Fillets and edge finishes can differ between kernels. Part and face colors persist in the project and JSON. STEP and STL exports are geometric. Desktop-only features include SolidCraft scripts and native files, multi-part screw clamps, 3MF, external MCP hosting and OAuth. Verify dimensions, fit, loads and materials before making a physical part.
 
 ## Build from the repository root
 

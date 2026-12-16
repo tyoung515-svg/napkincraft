@@ -1,6 +1,7 @@
 package app.napkincraft.mobile;
 
 import android.app.Activity;
+import android.content.res.Configuration;
 import android.content.Intent;
 import android.content.ClipboardManager;
 import android.content.ClipData;
@@ -60,6 +61,31 @@ public final class MainActivity extends Activity {
         receive(intent);
     }
 
+    private boolean systemDark() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private String appearance() {
+        return getPreferences(MODE_PRIVATE).getString("appearance", "system");
+    }
+
+    private void themeBars(boolean dark) {
+        int surface = dark ? 0xff1b1d27 : 0xffffffff;
+        view.setBackgroundColor(surface);
+        getWindow().getDecorView().setBackgroundColor(surface);
+        getWindow().setStatusBarColor(surface);
+        getWindow().setNavigationBarColor(surface);
+        getWindow().getDecorView().setSystemUiVisibility(dark ? 0 :
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+    }
+
+    @Override public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        view.evaluateJavascript("window.dispatchEvent(new Event('systemthemechange'))", null);
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         if (state != null && state.containsKey("capture")) capture = Uri.parse(state.getString("capture"));
@@ -76,7 +102,8 @@ public final class MainActivity extends Activity {
             });
         }
         setContentView(frame);
-        getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        String mode = appearance();
+        themeBars("system".equals(mode) ? systemDark() : "dark".equals(mode));
         WebSettings s = view.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -211,6 +238,13 @@ public final class MainActivity extends Activity {
     }
 
     private final class Bridge {
+        @JavascriptInterface public String appearance() { return MainActivity.this.appearance(); }
+        @JavascriptInterface public void saveAppearance(String mode) {
+            if ("light".equals(mode) || "dark".equals(mode) || "system".equals(mode))
+                getPreferences(MODE_PRIVATE).edit().putString("appearance", mode).commit();
+        }
+        @JavascriptInterface public boolean systemDark() { return MainActivity.this.systemDark(); }
+        @JavascriptInterface public void setDark(boolean dark) { runOnUiThread(() -> themeBars(dark)); }
         @JavascriptInterface public void pick(String kind) { runOnUiThread(() -> pickFile(kind)); }
         @JavascriptInterface public String takeImport() { return imported.getAndSet(""); }
 

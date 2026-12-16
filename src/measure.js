@@ -53,6 +53,10 @@ export function ruler(canvas, camera, addText) {
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     ctx.clearRect(0, 0, w, h)
+    const dark = document.documentElement.dataset.theme === 'dark'
+    const first = dark ? '#51ceff' : '#006ca8'
+    const second = dark ? '#ffab68' : '#cf4d12'
+    const outline = dark ? '#161824' : 'white'
     const projected = new Vector3()
     function xy(p) {
       projected.fromArray(p).project(camera)
@@ -63,7 +67,7 @@ export function ruler(canvas, camera, addText) {
       ctx.arc(...xy(p), r, 0, Math.PI * 2)
       ctx.fillStyle = color
       ctx.fill()
-      ctx.strokeStyle = 'white'
+      ctx.strokeStyle = outline
       ctx.lineWidth = 2
       ctx.stroke()
     }
@@ -87,8 +91,8 @@ export function ruler(canvas, camera, addText) {
       }
       if (item.anchor || item.point) dot(item.anchor || item.point, color)
     }
-    groups.forEach((g) => g.forEach((item, i) => mark(item, i ? '#cf4d12' : '#006ca8')))
-    if (hover) mark(hover, '#008775')
+    groups.forEach((g) => g.forEach((item, i) => mark(item, i ? second : first)))
+    if (hover) mark(hover, dark ? '#5ae4c8' : '#008775')
     for (const r of results) {
       if (!r.from || !r.to) continue
       const [x, y] = xy(r.from),
@@ -97,13 +101,13 @@ export function ruler(canvas, camera, addText) {
       ctx.moveTo(x, y)
       ctx.lineTo(a, b)
       ctx.lineWidth = 4
-      ctx.strokeStyle = 'white'
+      ctx.strokeStyle = outline
       ctx.stroke()
       ctx.lineWidth = 2
-      ctx.strokeStyle = '#23223b'
+      ctx.strokeStyle = dark ? '#eef0ff' : '#23223b'
       ctx.stroke()
-      dot(r.from, '#006ca8')
-      dot(r.to, '#cf4d12')
+      dot(r.from, first)
+      dot(r.to, second)
       const text = (groups.some((g) => g.some((s) => s.free)) ? '≈ ' : '') + mm(r.distance_mm)
       ctx.font = 'bold 14px DM, sans-serif'
       ctx.textAlign = 'center'
@@ -114,9 +118,9 @@ export function ruler(canvas, camera, addText) {
         cy = Math.max(17, Math.min(h - 17, (y + b) / 2 - (vertical ? 0 : 23)))
       ctx.beginPath()
       ctx.roundRect(cx - half, cy - 14, 2 * half, 28, 8)
-      ctx.fillStyle = '#22213c'
+      ctx.fillStyle = dark ? '#ebebff' : '#22213c'
       ctx.fill()
-      ctx.fillStyle = 'white'
+      ctx.fillStyle = dark ? '#161824' : 'white'
       ctx.fillText(text, cx, cy)
     }
   }

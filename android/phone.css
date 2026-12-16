@@ -47,8 +47,8 @@
   width: 31px;
   height: 31px;
   font-size: 22px;
-  background: #f2efff;
-  color: #6046de;
+  background: var(--pale);
+  color: var(--purple);
   padding: 6px 6px 0;
 }
 .phone #expand-chat[aria-expanded='true'] {
@@ -216,7 +216,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: white;
+  background: var(--panel);
 }
 .phone .phone-ai small {
   color: var(--mute);
@@ -335,13 +335,13 @@
   gap: 8px;
 }
 .phone .app-choices button {
-  background: #f6f5fc;
+  background: var(--tint);
   display: grid;
   text-align: left;
   justify-content: stretch;
   gap: 3px;
   padding: 12px 14px;
-  border: 1px solid #e6e3f3;
+  border: 1px solid var(--line);
   white-space: normal;
 }
 .phone .app-choices strong {
@@ -356,7 +356,7 @@
   grid-row: 1/3;
   align-self: center;
   justify-self: end;
-  color: #6b53df;
+  color: var(--purple);
   font-size: 24px;
 }
 .phone .app-choices small {
@@ -364,7 +364,7 @@
   grid-column: 1;
 }
 .phone .app-choices #api-settings {
-  background: white;
+  background: var(--panel);
 }
 .phone #exchange {
   padding: 21px;
@@ -390,7 +390,7 @@
 }
 #exchange pre {
   font: 13px DM;
-  background: #f3f4f8;
+  background: var(--tint);
   padding: 10px;
   border-radius: 9px;
 }
@@ -404,7 +404,8 @@
 }
 #exchange #share-app,
 #exchange #apply-reply {
-  background: var(--purple);
+  background: var(--accent);
+  color: white;
 }
 #paste-reply {
   color: var(--purple);
@@ -431,7 +432,7 @@
   gap: 8px;
   align-items: center;
   padding: 8px;
-  background: #f6f5fc;
+  background: var(--tint);
   border-radius: 10px;
   font-weight: 600;
 }
@@ -444,7 +445,7 @@
 #exchange .include-photo input {
   width: 22px;
   height: 22px;
-  accent-color: #6046de;
+  accent-color: var(--purple);
 }
 #photo-option {
   display: flex;
@@ -453,8 +454,8 @@
   min-height: 40px;
   margin-bottom: 5px;
   padding: 4px 8px;
-  background: #f4f2ff;
-  color: #413879;
+  background: var(--pale);
+  color: var(--link);
   font-size: 13px;
   font-weight: 600;
   border-radius: 12px;
@@ -463,7 +464,7 @@
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  accent-color: #6046de;
+  accent-color: var(--purple);
 }
 #photo-option img {
   width: 30px;
@@ -474,5 +475,5 @@
 .phone .photo-receipt {
   font-size: 12px;
   font-weight: 600;
-  color: #514397;
+  color: var(--link);
 }

@@ -44,6 +44,23 @@ try {
   assert.equal((await bridge.listTools()).tools.length, 3)
   await page.goto(host.url)
   await wait('#versions:has-text("V1")')
+  const theme = async (mode) => {
+    await click('#appearance')
+    await click('#menu button:has-text("' + mode + '")')
+  }
+  const isDark = () => page.locator('html').getAttribute('data-theme')
+  const beforeTheme = (await get()).token
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await wait('html[data-theme="dark"]')
+  await page.screenshot({ animations: 'disabled', path: '/tmp/napkin-desktop-dark.png' })
+  await theme('Light')
+  assert.equal(await isDark(), 'light')
+  await page.reload()
+  await wait('#versions:has-text("V1")')
+  assert.equal(await isDark(), 'light')
+  await theme('System')
+  assert.equal(await isDark(), 'dark')
+  assert.equal((await get()).token, beforeTheme)
   await click('#markup')
   await stroke('circle', 0.34, 0.46, 0.39, 0.49)
   await click('#undo')
@@ -68,7 +85,15 @@ try {
   assert.equal((await get()).current, null)
   await stroke('rect', 0.22, 0.28, 0.8, 0.71)
   await stroke('circle', 0.32, 0.43, 0.38, 0.49)
-  await send('120 x 65 x 8 mm plate')
+  const pencil = () => page.locator('#color span').evaluate((el) => el.style.backgroundColor)
+  assert.equal(await pencil(), 'rgb(255, 255, 255)')
+  await page.fill('#note', '120 x 65 x 8 mm plate')
+  await theme('Light')
+  assert.equal(await pencil(), 'rgb(37, 40, 59)')
+  assert.equal(await page.inputValue('#note'), '120 x 65 x 8 mm plate')
+  await wait('#attach:has-text("2 strokes")')
+  await theme('Dark')
+  await click('#build')
   await wait('#versions:has-text("V1")')
   const plate = (await get()).versions[0]
   console.log('Sketch produced', plate.design)
@@ -147,7 +172,7 @@ try {
   console.log('All exports, stale rejection, restore and reload passed')
 } catch (e) {
   console.error(await page.locator('body').innerText())
-  await page.screenshot({ path: '/tmp/napkin-error.png' })
+  await page.screenshot({ animations: 'disabled', path: '/tmp/napkin-error.png' })
   throw e
 } finally {
   await client.close()

@@ -32,6 +32,9 @@ import {
   Mouse,
   Check,
   Plug,
+  Moon,
+  Sun,
+  Monitor,
   FolderOpen,
   ImagePlus,
   ArrowLeft
@@ -65,6 +68,9 @@ const icons = {
   Mouse,
   Check,
   Plug,
+  Moon,
+  Sun,
+  Monitor,
   FolderOpen,
   ImagePlus,
   ArrowLeft
@@ -109,6 +115,7 @@ const view = viewport(
 )
 const paint = colorTool(view, () => state.versions.find((v) => v.id === state.current), update, error)
 function ready() {
+  $('#new').disabled = busy
   const empty = busy || (!note.value.trim() && !markCount)
   $('#send').disabled = empty || !!(state?.pending && state.messages.at(-1)?.intent !== 'chat')
   $('#build').disabled = empty || !!state?.pending
@@ -219,6 +226,37 @@ document.addEventListener('keydown', (e) => {
     e.shiftKey ? ink.redo() : ink.undo()
   }
 })
+const appearance = $('#appearance')
+function syncAppearance() {
+  const { appearance: mode, theme } = document.documentElement.dataset
+  appearance.replaceChildren(icon(theme === 'dark' ? 'Sun' : 'Moon'))
+  appearance.title = 'Appearance · ' + (mode === 'system' ? 'System (' + theme + ')' : theme)
+  ink.paint()
+  view.measure.paint()
+}
+appearance.onclick = () => {
+  const choices = [
+    ['System', 'Monitor'],
+    ['Light', 'Sun'],
+    ['Dark', 'Moon']
+  ]
+  popup(
+    appearance,
+    choices.map(([label, symbol]) => {
+      const mode = label.toLowerCase()
+      return [
+        label,
+        () => window.napTheme(mode),
+        symbol,
+        mode === document.documentElement.dataset.appearance
+      ]
+    })
+  )
+  for (const b of menu.children) b.setAttribute('aria-pressed', b.classList.contains('selected'))
+}
+document.addEventListener('appearancechange', syncAppearance)
+syncAppearance()
+
 function showCredits() {
   const panel = el('section', credits.trim(), 'credits')
   const more = el('details')
@@ -387,16 +425,16 @@ $('#cancel').onclick = () => update({ action: 'cancel' })
 function sketch() {
   const div = el('div')
   div.innerHTML = `<svg class="doodle" viewBox="0 0 282 153" fill="none">
-    <defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".85" fill="#e5e6ef"/></pattern></defs>
+    <defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".85" fill="var(--dots)"/></pattern></defs>
     <rect width="282" height="153" fill="url(#dots)"/>
     <g transform="rotate(-2 140 75)" stroke-linejoin="round" stroke-linecap="round">
-    <g stroke="#35384b" stroke-width="2.2">
+    <g stroke="currentColor" stroke-width="2.2">
     <path d="M50 117 Q43 116 44 102 L45 35 Q44 21 60 22 Q137 20 222 23 Q236 22 235 38 L236 102 Q236 116 221 116 Q134 117 50 117Z"/>
     <path d="M51 113 Q46 110 48 81 L48 32 Q49 24 63 25 L220 25 Q232 24 232 34 L233 102 Q234 114 223 113 L52 114" opacity=".45" stroke-width="1.4"/>
     <path d="M157 24 Q155 57 157 114 M161 24 Q161 62 160 115 M160 68 Q196 69 232 68 M161 71 L233 72"/>
     </g>
-    <g stroke="#7254db" stroke-width="1.6"><path d="M44 123 L44 137 M46 131 L102 131 M53 127 L46 131 L53 135 M176 132 L235 131 L228 127 M228 135 L235 131 M236 123 L236 138"/></g>
-    <text x="111" y="137" fill="#7254db" font-family="Caveat" font-size="21">180 mm</text>
+    <g stroke="var(--purple)" stroke-width="1.6"><path d="M44 123 L44 137 M46 131 L102 131 M53 127 L46 131 L53 135 M176 132 L235 131 L228 127 M228 135 L235 131 M236 123 L236 138"/></g>
+    <text x="111" y="137" fill="var(--purple)" font-family="Caveat" font-size="21">180 mm</text>
     </g></svg>`
   return div.firstChild
 }
