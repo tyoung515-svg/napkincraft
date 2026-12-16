@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Napkincraft
+Comment=Sketch and refine a 3D model with an AI assistant
+Type=Application
+Exec=/opt/napkincraft/napkincraft --desktop
+Icon=napkincraft
+Categories=Graphics;Engineering;3DGraphics;
+Terminal=false

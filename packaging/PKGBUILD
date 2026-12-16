@@ -1,0 +1,18 @@
+pkgname=napkincraft
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Sketch and refine a 3D model with an AI assistant'
+arch=('x86_64')
+license=('MIT')
+depends=('glibc' 'gcc-libs' 'xdg-utils')
+options=('!strip' '!debug')
+# build.py stages the verified portable tree next to this recipe.
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a "$startdir/napkincraft" "$pkgdir/opt/"
+  ln -s /opt/napkincraft/napkincraft "$pkgdir/usr/bin/napkincraft"
+  ln -s /opt/napkincraft/napkincraft-mcp "$pkgdir/usr/bin/napkincraft-mcp"
+  install -Dm644 "$startdir/napkincraft.desktop" "$pkgdir/usr/share/applications/napkincraft.desktop"
+  install -Dm644 "$startdir/mark.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/napkincraft.svg"
+  install -Dm644 "$startdir/napkincraft/app/LICENSE" "$pkgdir/usr/share/licenses/napkincraft/LICENSE"
+}

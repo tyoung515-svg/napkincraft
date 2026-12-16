@@ -1,0 +1,72 @@
+name: Test and package
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis librsvg2-bin python3-pil
+          mkdir -p release
+          npm pack --pack-destination release
+          /usr/bin/python3 packaging/build.py
+      - run: |
+          tar -xzf release/*Linux-x64.tar.gz -C "$RUNNER_TEMP"
+          node scripts/smoke.mjs "$RUNNER_TEMP/napkincraft"
+          echo "$RUNNER_TEMP/napkincraft/cad" >> "$GITHUB_PATH"
+      - run: npm test
+      - run: |
+          npx playwright install --with-deps chromium
+          npm run ui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: release/
+          compression-level: 0
+          retention-days: 7
+  install:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: release
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem 'release/*Windows-x64-Setup.exe'
+          $install = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'Installer failed' }
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs/Napkincraft'
+          node scripts/smoke.mjs $dir
+          if ($LASTEXITCODE -ne 0) { throw 'Installation check failed' }
+          Start-Process -FilePath (Join-Path $dir 'Uninstall.exe') -ArgumentList '/S' -Wait
+      - if: runner.os == 'macOS'
+        run: |
+          cpu=Intel
+          if [ "$(uname -m)" = arm64 ]; then cpu=Apple-Silicon; fi
+          ditto -x -k release/*macOS-"$cpu".zip "$RUNNER_TEMP"
+          app="$RUNNER_TEMP/Napkincraft.app"
+          plutil -lint "$app/Contents/Info.plist"
+          "$app/Contents/MacOS/Napkincraft" --doctor
+          node scripts/smoke.mjs "$app"

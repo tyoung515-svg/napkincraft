@@ -1,0 +1,70 @@
+{
+  "name": "napkincraft",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npm run build && node server.js",
+    "build": "vite build",
+    "test": "node --test test/*.test.js",
+    "ui": "npm run build && node test/browser.js && node test/accounts-browser.js && node test/measure-browser.js && node test/color-browser.js",
+    "format": "prettier --write \"*.js\" \"bin/*.js\" \"scripts/*.mjs\" \"src/*\" \"test/*\" index.html",
+    "prepack": "npm run build && node scripts/notices.mjs",
+    "demo": "npm run build && node scripts/demo.mjs",
+    "bundle": "python3 packaging/build.py",
+    "film": "node scripts/film.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "eventsource-parser": "^3.1.1",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/caveat": "^5.3.1",
+    "lucide": "^1.93.0",
+    "three": "^0.187.0"
+  },
+  "description": "Sketch an idea, work with an agent and refine a 3D model in SolidCraft.",
+  "license": "MIT",
+  "bin": {
+    "napkincraft": "bin/napkincraft.js",
+    "napkincraft-mcp": "stdio.js"
+  },
+  "files": [
+    "bin/napkincraft.js",
+    "dist",
+    "docs/agent-guide.md",
+    "docs/colors.png",
+    "src/colors.js",
+    "src/design.js",
+    "src/discuss.js",
+    "src/local.js",
+    "src/providers.js",
+    "src/spacing.js",
+    "assistant.js",
+    "bob.js",
+    "cad.js",
+    "connections.js",
+    "guide.js",
+    "jig.js",
+    "mcp.js",
+    "oauth.js",
+    "server.js",
+    "stdio.js",
+    "workspace.js",
+    "THIRD_PARTY_NOTICES.txt",
+    "docs/screenshots/",
+    "CONTRIBUTING.md",
+    "docs/Napkincraft-demo.mp4"
+  ],
+  "bundleDependencies": true
+}

@@ -1,0 +1,70 @@
+import { chromium } from 'playwright'
+import { start } from './host.js'
+import assert from 'node:assert/strict'
+const host = await start(14348)
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME,
+  args: ['--enable-unsafe-swiftshader']
+})
+const page = await browser.newPage({ viewport: { width: 1400, height: 900 } })
+page.setDefaultTimeout(12000)
+const errors = []
+page.on('pageerror', (e) => {
+  console.error(e)
+  errors.push(e)
+})
+const click = (s) => page.click(s)
+try {
+  await page.goto(host.url)
+  await click('#connections')
+  await page.selectOption('select[name=type]', 'deepseek')
+  assert.equal(await page.inputValue('input[name=base]'), 'https://api.deepseek.com')
+  await page.fill('input[name=key]', 'dummy')
+  await page.selectOption('select[name=type]', 'openrouter')
+  assert.equal(await page.inputValue('input[name=key]'), '')
+  assert.equal(await page.inputValue('input[name=base]'), 'https://openrouter.ai/api/v1')
+  await page.selectOption('select[name=type]', 'chatgpt')
+  assert.equal(await page.isVisible('input[name=key]'), false)
+  await page.screenshot({ path: '/tmp/nap-chatgpt.png' })
+  await click('#dismiss')
+  await click('#project')
+  await click('#menu button:has-text("New glue-up jig")')
+  await click('button:has-text("Add screw clamps")')
+  await page.waitForSelector('#versions:has-text("V2")')
+  await click('#paint')
+  await click('button[title="#0c9896"]')
+  await page.selectOption('#paint-body', 'XPad')
+  await click('button[title="#f47e32"]')
+  await page.selectOption('#paint-body', 'YPad')
+  await click('button[title="#f47e32"]')
+  await page.screenshot({ path: '/tmp/nap-color.png' })
+  await click('#paint-save')
+  await page.waitForSelector('#versions:has-text("V3")')
+  await page.reload()
+  await page.waitForSelector('#versions:has-text("V3")')
+  await click('button:has-text("Measure both gaps")')
+  await page.waitForSelector('#distance:has-text("X 18 mm")')
+  await click('#paint')
+  await page.selectOption('#paint-scope', 'face')
+  const { x, y, width: w, height: h } = await page.locator('#mesh').boundingBox()
+  const scale = Math.min(0.77 * w, 0.86 * h) / Math.hypot(182, 182, 32)
+  await page.mouse.click(x + w / 2 + (-82 + 31) * scale, y + h / 2 - (-10 + 31) * scale)
+  await page.waitForSelector('#paint-detail:has-text("Face")')
+  await click('button[title="#d84054"]')
+  await click('#paint-save')
+  await page.waitForSelector('#versions:has-text("V4")')
+  const s = await (await fetch(host.url + '/api')).json()
+  assert.equal(s.versions.at(-1).colors.length, 4)
+  assert.ok(s.versions.at(-1).colors.some((c) => c.body === 'XPad' && c.face && c.color === '#d84054'))
+  assert.deepEqual(s.versions[1].bodies, s.versions.at(-1).bodies)
+  await page.screenshot({ path: '/tmp/nap-color2.png' })
+  assert.deepEqual(errors, [])
+  console.log('Color by part and face, reload, measurement, switching providers passed')
+} catch (e) {
+  console.error(await page.locator('body').innerText())
+  await page.screenshot({ path: '/tmp/nap-cissue.png' })
+  throw e
+} finally {
+  await browser.close()
+  await host.close()
+}

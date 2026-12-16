@@ -1,0 +1,12 @@
+{
+  "node-v24.24.0-darwin-arm64.tar.xz": "b44dda7ea8b483f634fc68905757ce3f75f20a52467d748a12dfc364eb605960",
+  "node-v24.24.0-darwin-x64.tar.xz": "9f749d88dc6e897408052afabe47634f9543b3f79a1e019324cbc8adba4c4862",
+  "node-v24.24.0-linux-x64.tar.xz": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17",
+  "node-v24.24.0-win-arm64.zip": "e182bd1026a6811c5ef22d8380dcc0bbb78006f752ee911f830f9b418e0da22f",
+  "node-v24.24.0-win-x64.zip": "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc",
+  "solidcraft-cli-0.66.0-linux-x86_64.tar.gz": "2f3ac755a7eed592d3b4d67c6f417bace59f58909ddd9e4a35fd1cca09f83490",
+  "solidcraft-cli-0.66.0-macos-aarch64.zip": "e4a473681498b1aba05de5b4bdb0efb05a2352acd449a00dac277aac2487311d",
+  "solidcraft-cli-0.66.0-macos-x86_64.zip": "0348186d822c95559fcb77225f2e2fd72c0c4083e2e43b4cf776dcbf57b4f74e",
+  "solidcraft-cli-0.66.0-windows-arm64.zip": "9eb6760cd2ba9d2bf3342593128b9f71946c44e76cabf4e41af59d3679bd0260",
+  "solidcraft-cli-0.66.0-windows-x64.zip": "8aa39e72667e6c0fa2599f738a0ceddb6b14589e8edcb0231172f111143bf125"
+}

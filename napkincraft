@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Open the local app, starting a transient desktop-session service if needed.
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+url="http://127.0.0.1:4318"
+ready() { curl --silent --fail --max-time 1 "$url/token" >/dev/null; }
+if ! ready; then
+  if [[ ! -d node_modules ]]; then npm ci; fi
+  npm run build
+  systemd-run --user --collect --unit=napkincraft --working-directory="$PWD" "$(command -v node)" server.js
+  for attempt in {1..100}; do
+    if ready; then break; fi
+    sleep 0.15
+  done
+  if ! ready; then
+    echo "Could not start Napkincraft. Check journalctl --user -u napkincraft" >&2
+    exit 1
+  fi
+fi
+exec xdg-open "$url"

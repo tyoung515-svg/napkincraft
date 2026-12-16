@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Napkincraft</title>
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="/mark.svg" alt="" />Napkincraft</div>
+      <button id="project"><span></span><i data-i="ChevronDown"></i></button>
+      <div class="fill"></div>
+      <button id="connections" title="AI connections">
+        <i data-i="Plug"></i><span>AI connections</span>
+      </button>
+      <button id="new"><i data-i="Plus"></i>New project</button>
+      <button class="solid" id="export"><i data-i="Download"></i>Export<i data-i="ChevronDown"></i></button>
+    </header>
+    <div id="layout">
+      <main>
+        <div id="stage">
+          <canvas id="mesh"></canvas>
+          <canvas id="ink"></canvas>
+          <canvas id="dimensions" hidden></canvas>
+        </div>
+        <div class="topbar">
+          <button id="versions" class="float">
+            <i data-i="History"></i><span>V1</span><i data-i="ChevronDown"></i>
+          </button>
+          <div id="tools" class="float" hidden>
+            <button data-tool="pen" title="Pencil"><i data-i="Pencil"></i></button>
+            <button data-tool="line" title="Line"><i data-i="Minus"></i></button>
+            <button data-tool="rect" title="Rectangle"><i data-i="Square"></i></button>
+            <button data-tool="circle" title="Circle"><i data-i="Circle"></i></button>
+            <button data-tool="eraser" title="Erase a stroke"><i data-i="Eraser"></i></button>
+            <b></b><button id="color" title="Ink color"><span></span></button> <b></b
+            ><button id="undo" title="Undo"><i data-i="Undo2"></i></button>
+            <button id="redo" title="Redo"><i data-i="Redo2"></i></button>
+            <button id="clear" title="Clear marks"><i data-i="Trash2"></i></button>
+          </div>
+          <div class="float" id="toggle">
+            <button id="model"><i data-i="Box"></i>3D model</button>
+            <button id="paint" title="Color a part or face" aria-pressed="false">
+              <i data-i="Palette"></i>Color
+            </button>
+            <button id="measure" aria-pressed="false"><i data-i="Ruler"></i>Measure</button>
+            <button id="markup"><i data-i="PencilLine"></i>Mark up</button>
+          </div>
+          <button class="float" id="fit" title="Reset view"><i data-i="Scan"></i></button>
+        </div>
+        <div class="float" id="paint-panel" hidden>
+          <div class="row">
+            <select id="paint-scope" aria-label="Color scope">
+              <option value="part">Part</option>
+              <option value="face">Face</option>
+            </select>
+            <select id="paint-body" aria-label="Part name"></select>
+            <span id="paint-detail"></span>
+            <button id="paint-cancel" aria-label="Cancel color"><i data-i="X"></i></button>
+          </div>
+          <div class="row">
+            <input type="color" id="paint-value" aria-label="Custom model color" />
+            <div id="paint-swatches"></div>
+            <button id="paint-reset">Reset</button><button id="paint-save" class="solid">Apply</button>
+          </div>
+        </div>
+        <div id="pick-mode" class="float" hidden>
+          <button data-pick="auto" title="Snap to corners, edges and faces">Auto</button>
+          <button data-pick="face">Face</button>
+          <button data-pick="edge" title="Select a straight or curved edge">Edge</button>
+          <button data-pick="vertex" title="Snap to a corner or click a point on a surface">Point</button>
+          <button id="end-measure" title="Exit Measure (Esc)" aria-label="Exit Measure">
+            <i data-i="X"></i>
+          </button>
+        </div>
+        <div id="readout" class="float" hidden>
+          <div><strong id="distance" aria-live="polite"></strong><span id="pick-hint"></span></div>
+          <button id="use-distance" title="Add this measurement to your message" hidden>Use in chat</button>
+          <button id="clear-distance" disabled>Clear</button>
+        </div>
+        <div id="loading">Building your model…</div>
+        <div id="hint"></div>
+        <div class="bottom">
+          <button class="float" id="view">
+            <i data-i="View"></i><span>Isometric</span><i data-i="ChevronDown"></i>
+          </button>
+          <div id="guide"></div>
+          <div class="float" id="zoom">
+            <button id="out" title="Zoom out"><i data-i="Minus"></i></button><span>100%</span
+            ><button id="in" title="Zoom in"><i data-i="Plus"></i></button>
+          </div>
+        </div>
+      </main>
+      <aside>
+        <div id="chathead">
+          <i data-i="MessagesSquare"></i> Design chat
+          <div class="fill"></div>
+          <button id="mode"><em></em><span>Local</span><i data-i="ChevronDown"></i></button>
+        </div>
+        <div id="thread" aria-live="polite"></div>
+        <div id="compose">
+          <div id="error" role="alert" hidden></div>
+          <div id="pending" hidden>Waiting for an MCP agent <button id="cancel">Cancel</button></div>
+          <div id="box">
+            <textarea
+              id="note"
+              maxlength="5000"
+              placeholder="Describe a change…"
+              aria-label="Message"
+            ></textarea>
+            <div class="row">
+              <button id="attach" title="Mark up the model">
+                <i data-i="PencilLine"></i><span>Mark up view</span>
+              </button>
+              <div class="fill"></div>
+              <button id="send" title="Chat without editing (Enter)">
+                <i data-i="MessagesSquare"></i>Chat
+              </button>
+              <button id="build" title="Create a model revision (Ctrl or ⌘ + Enter)">
+                <i data-i="Box"></i>Build
+              </button>
+            </div>
+          </div>
+          <div class="foot"></div>
+        </div>
+      </aside>
+    </div>
+    <div id="menu" hidden></div>
+    <dialog id="dialog">
+      <form>
+        <h2></h2>
+        <div id="details"></div>
+        <div class="row">
+          <button type="button" id="close">Cancel</button><button class="solid" id="ok">Create</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
