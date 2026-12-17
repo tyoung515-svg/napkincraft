@@ -6,7 +6,7 @@ You know what needs to fit on your workbench. You might have a drawing on a scra
 
 [Download Android APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.6/Napkincraft-0.1.6-Android-preview.apk) · [Desktop downloads](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6) · [Watch the 54-second walkthrough](https://canopyseeds.com/knowledge/napkincraft/) · [Screenshots](docs/screenshots) · [Build from source](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-> The linked downloads are 0.1.6. The 0.1.7 source preview adds Step back, the STL copy notice, a photo ruler and a desktop Parts menu.
+> The linked downloads are 0.1.6. The 0.1.8 source preview includes Step back, the STL copy notice, a full-screen photo ruler with locking points, and Parts & features.
 
 | Draw the idea | Mark up the first model | Check the revision |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ Portable JSON carries the current single-part design, ordered operations and who
 
 Use **Step back** below the model to go to the version you edited. The **V** menu above the model lists saved versions with a description and their starting version. If you open V1 and make a new edit after V2, you get V3. Step back from V3 returns to V1 and V2 stays available. Each successful build or color change is one step. The pencil has its own Undo button.
 
-When the desktop model has several bodies, open **Parts** below the model. Tap a name to hide or show that part. Measurement, markup and coloring use visible surfaces. Leave at least one part visible. **Show all parts**, a revision change or the clamp’s **Measure both gaps** brings everything back. Exports always include the entire model. This list uses separate CAD bodies and does not split a single mesh.
+Open the project menu and choose **Parts & features** to see dimensions and any recorded features on a single solid. When the desktop model has several bodies, open **Parts** below the model. Tap a name to hide or show that part. Measurement, markup and coloring use visible surfaces. Leave at least one part visible. **Show all parts**, a revision change or the clamp’s **Measure both gaps** brings everything back. Exports always include the entire model. This list uses separate CAD bodies and does not split a single mesh.
 
 ![A clamp with one pad hidden in the Parts menu](docs/screenshots/13-parts.png)
 
@@ -56,7 +56,7 @@ When the desktop model has several bodies, open **Parts** below the model. Tap a
 
 Choose **New project → Draw on a photo** on desktop. Start with a straight-on picture or screenshot up to 32 MB. Trace the edges and give one real measurement such as “80 mm wide”. Use **Trace photo again** in the project menu to return to the reference after a build.
 
-For a rough length, place a ruler beside the object in the same plane. Choose **Measure photo**, tap two ruler marks, enter the distance in millimeters and tap the two points to measure. Drag endpoints to refine them or tap a new pair to measure again. **Use in chat** adds the estimate to your draft. Perspective, depth differences and lens distortion affect the result. Check critical dimensions with a physical tool.
+For a rough length, place a ruler beside the object in the same plane. Choose **Measure photo**, tap two ruler marks, enter the distance in millimeters and tap the two points to measure. Each point locks when you lift your finger. Tap a point to select it, choose **Unlock point**, drag it, then tap **Lock point**. Use **Full screen** and pinch or scroll to zoom. Drag the picture to pan. **Fit** centers the picture. **Again** keeps the reference for the next measurement. **Use in chat** adds the estimate to your draft. Perspective, depth differences and lens distortion affect the result. Check critical dimensions with a physical tool.
 
 Pictures stay local by default. With External MCP or a compatible API connection, check the photo box above the message for the turn you want to share. Choose a model that accepts images. When tracing, the agent gets the photo with any marks. When working on a 3D model, the box shares the original reference. The box resets after sending. A failed build proposal may trigger one repair request with the same attachment. Text, measurements and stroke coordinates still go to the selected agent without the photo. MCP clients can revisit sketches shared with MCP by ID.
 

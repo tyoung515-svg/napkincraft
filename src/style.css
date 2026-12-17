@@ -1206,33 +1206,209 @@ select {
   }
 }
 dialog#ruler-dialog {
-  width: min(96vw, 760px);
-  padding: 16px;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  padding: 0;
+  overflow: hidden;
 }
-#ruler-dialog .row {
+#ruler-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+}
+.ruler-heading,
+.ruler-bar,
+.ruler-reference,
+.ruler-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ruler-heading {
+  padding: 5px 12px;
   justify-content: space-between;
 }
-#ruler-dialog p {
-  margin: 6px 0 12px;
-  color: var(--secondary);
-  font-size: 13px;
+.ruler-heading h2 {
+  font-size: 18px;
+}
+#ruler-stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper);
+  touch-action: none;
+  user-select: none;
+}
+#ruler-stage canvas {
+  pointer-events: none;
 }
 #ruler-image {
-  position: static;
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: max(150px, 90dvh - 270px);
-  margin: 0 auto 12px;
+  position: absolute;
   cursor: crosshair;
 }
+.ruler-bar,
+.ruler-actions {
+  justify-content: center;
+  padding: 4px;
+}
+.ruler-bar button,
+.ruler-actions button {
+  padding: 8px;
+  min-height: 40px;
+  min-width: 38px;
+}
+.ruler-bar button {
+  background: var(--bubble);
+}
+#ruler-lock.selected {
+  background: var(--pale);
+  color: var(--purple);
+}
+#ruler-plus,
+#ruler-minus {
+  font-size: 19px;
+}
+#ruler-controls {
+  grid-row: 5;
+  width: min(850px, 100%);
+  justify-self: center;
+  padding: 3px 10px;
+}
+.ruler-reference {
+  display: grid;
+  grid-template-columns: auto 100px 1fr;
+  font-size: 13px;
+}
+.ruler-reference span {
+  font-size: 12px;
+  color: var(--secondary);
+}
 #known-mm {
-  width: 45%;
   font-size: 16px;
+  padding: 8px;
 }
 #ruler-result {
-  display: block;
-  margin: 12px 0;
+  text-align: center;
+  padding: 6px;
   color: var(--purple);
+  min-height: 35px;
+}
+#ruler-dialog.expanded #ruler-stage {
+  position: absolute;
+  inset: 0;
+}
+#ruler-dialog.expanded .ruler-heading,
+#ruler-dialog.expanded #ruler-controls {
+  display: none;
+}
+#ruler-dialog.expanded .ruler-bar,
+#ruler-dialog.expanded #ruler-result {
+  position: absolute;
+  justify-self: center;
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: 0 1px 12px #0003;
+}
+#ruler-dialog.expanded .ruler-bar {
+  bottom: 5px;
+}
+#ruler-dialog.expanded #ruler-result {
+  top: 5px;
+  pointer-events: none;
+}
+@media (max-width: 550px) {
+  .ruler-reference {
+    grid-template-columns: auto 1fr;
+  }
+  .ruler-reference span {
+    grid-column: 1 / -1;
+  }
+  .ruler-bar,
+  .ruler-actions {
+    gap: 3px;
+  }
+  .ruler-bar button,
+  .ruler-actions button {
+    font-size: 13px;
+    padding: 5px;
+  }
+  #ruler-result {
+    font-size: 13px;
+    min-height: 46px;
+  }
+}
+@media (max-height: 520px) {
+  .ruler-heading {
+    min-height: 42px;
+    padding: 0 6px;
+  }
+  .ruler-bar {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0;
+  }
+  #ruler-dialog.expanded .ruler-bar {
+    top: auto;
+  }
+  .ruler-reference span {
+    display: none;
+  }
+  .ruler-reference {
+    grid-template-columns: auto 90px;
+  }
+  #ruler-controls {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+  }
+  #ruler-result {
+    min-height: 28px;
+    padding: 3px;
+  }
+}
+@media (max-height: 520px) and (max-width: 740px) {
+  .ruler-heading h2 {
+    visibility: hidden;
+  }
+  .ruler-bar {
+    left: 4px;
+    transform: none;
+  }
+}
+@media (max-height: 520px) and (max-width: 550px) {
+  #ruler-controls {
+    display: block;
+  }
+  .ruler-reference {
+    grid-template-columns: auto 1fr;
+  }
+  .ruler-bar {
+    position: static;
+    transform: none;
+  }
+  #ruler-dialog.expanded .ruler-bar {
+    left: auto;
+  }
+}
+body:has(#dialog[open] #pick-file) #thread,
+body:has(#dialog[open] #pick-file) #compose,
+body.opening-project #thread,
+body.opening-project #compose {
+  visibility: hidden;
+}
+.part-info {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.part-info div {
+  color: var(--secondary);
+}
+.part-info ol {
+  margin: 0;
+  padding-left: 22px;
 }

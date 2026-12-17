@@ -4,7 +4,7 @@ A standalone, signed preview for Android 10 or later with a recent Android Syste
 
 [Download the signed preview APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.6/Napkincraft-0.1.6-Android-preview.apk) · [Release files and checksums](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6)
 
-> The linked downloads are 0.1.6. The 0.1.7 source preview adds Step back, the STL copy notice, a photo ruler and a desktop Parts menu.
+> The linked downloads are 0.1.6. The 0.1.8 source preview includes Step back, the STL copy notice, a full-screen photo ruler with locking points, and Parts & features.
 
 This app uses Open CASCADE Technology through Replicad and OpenCascade.js. Open the project menu and tap **Credits and licenses** to read the notices offline.
 
@@ -52,9 +52,13 @@ Tap **+** to open a separate project. Canceling the picker leaves the current pr
 
 ### Measure a photo
 
-Take a straight-on picture with a ruler resting at the same height as the surface you want to measure. Tap **Measure photo** below the picture. Tap two marks on the ruler, enter their separation in millimeters, then tap the two ends of the object. Drag the points to adjust them. **Use in chat** adds just the estimated length to your draft. This runs offline without depth sensors. Angled photos and differences in height can distort the result. Verify important sizes with a ruler or calipers.
+Take a straight-on picture with a ruler resting at the same height as the surface you want to measure. Tap **Measure photo** below the picture. Tap two marks on the ruler, enter their separation in millimeters, then tap the two ends of the object. Each point locks when you lift your finger. Tap a point to select it, choose **Unlock point**, drag it, then tap **Lock point**. Use **Full screen** and pinch or scroll to zoom. Drag the picture to pan. **Fit** centers the picture. **Again** keeps the reference for the next measurement. **Use in chat** adds just the estimated length to your draft. This runs offline without depth sensors. Angled photos and differences in height can distort the result. Verify important sizes with a ruler or calipers.
 
-<img src="../docs/screenshots/12-photo-ruler.png" alt="A reference line and an estimated rail width in Measure photo" width="320">
+<img src="../docs/screenshots/12-photo-ruler.png" alt="A reference line and an estimated rail width in Measure photo" width="320"> <img src="../docs/screenshots/14-locked-points.png" alt="The same locked points at a closer zoom in full screen" width="320">
+
+### Inspect a part
+
+Tap the project name and choose **Parts & features** to see the dimensions and any recorded features. Android currently works on one solid at a time. A handle fused to a mug is a feature of that solid. The desktop **Parts** shortcut appears only when separate bodies can be hidden.
 
 ### Return to a saved version
 

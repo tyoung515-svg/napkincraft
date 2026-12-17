@@ -12,7 +12,6 @@ export function projectChoices(input) {
   panel.querySelector('label').append(input)
   for (const button of panel.querySelectorAll('button'))
     button.onclick = () => {
-      panel.closest('dialog').close()
       window.Nap.pick(button.id.slice(5))
     }
   return panel

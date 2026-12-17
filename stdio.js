@@ -8,11 +8,11 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js'
 const url = new URL('http://127.0.0.1:' + Number(process.env.PORT || 4318) + '/mcp')
 const server = new Server(
-  { name: 'napkincraft', version: '0.1.7' },
+  { name: 'napkincraft', version: '0.1.8' },
   { capabilities: { tools: {} }, instructions: mcpGuide }
 )
 async function forward(fn) {
-  const client = new Client({ name: 'napkincraft-stdio', version: '0.1.7' })
+  const client = new Client({ name: 'napkincraft-stdio', version: '0.1.8' })
   try {
     await client.connect(new StreamableHTTPClientTransport(url))
     return await fn(client)

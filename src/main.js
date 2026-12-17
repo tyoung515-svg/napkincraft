@@ -319,6 +319,7 @@ $('#project').onclick = (e) =>
       ? [['Version history', () => showVersions($('#project')), 'History']]
       : []),
     ...(state.photo && state.current ? [['Trace photo again', () => restore(null), 'Pencil']] : []),
+    ...(state.current ? [['Parts & features', showComponents, 'Layers']] : []),
     ['Rename project', () => nameProject('rename'), 'Pencil'],
     ['New example mug', () => confirmDraft(() => update({ action: 'mug' })), 'Box'],
     ['New glue-up jig', () => confirmDraft(() => update({ action: 'square' })), 'Box'],
@@ -392,6 +393,32 @@ function showVersions(anchor) {
 }
 $('#versions').onclick = () => showVersions($('#versions'))
 const parts = $('#parts')
+function showComponents() {
+  const { bodies, design } = state.versions.find((v) => v.id === state.current)
+  if (bodies.length > 1 && !drawing) return parts.click()
+  const panel = el('section', '', 'part-info')
+  for (const { name, bbox } of bodies) {
+    const dimensions = bbox.max.map((x, i) => round(x - bbox.min[i])).join(' × ')
+    panel.append(el('strong', name + ' · ' + dimensions + ' mm'))
+  }
+  if (bodies.length > 1) panel.append(el('div', 'Return to the model to show or hide parts.'))
+  else {
+    panel.append(el('div', 'One solid. Only separate parts can be hidden.'))
+    if (design) {
+      const list = el('ol')
+      list.append(el('li', state.source ? 'Imported solid' : 'Base · ' + design.shape))
+      for (const step of [...(design.features || []), ...(design.ops || [])]) {
+        const title = step.op[0].toUpperCase() + step.op.slice(1)
+        const details = [title, step.shape, step.side || step.target]
+        const size = step.diameter ?? step.size ?? step.width
+        if (size) details.push(size + ' mm')
+        list.append(el('li', details.filter(Boolean).join(' · ')))
+      }
+      panel.append(list)
+    }
+  }
+  modal('Parts & features', panel, 'Done')
+}
 function showPartsMenu() {
   const current = state.versions.find((v) => v.id === state.current)
   const bodies = current.bodies
@@ -597,14 +624,6 @@ function renderChat() {
     }
     thread.append(item)
   }
-  if (!state.messages.length)
-    agent(
-      state.mode !== 'local' && state.mode !== 'mcp'
-        ? 'Tell me what you have in mind. We can sketch, talk through options and revise the model together.'
-        : state.mode === 'mcp'
-          ? 'Sketch an idea, add a note, and send it to your connected agent.'
-          : 'Draw one closed outline and tell me how thick to make it. Try a rectangle with a circle inside for a plate with a hole.'
-    )
   for (const m of state.messages) {
     if (m.role === 'agent') agent(m.message, m.version, m.show_view, m.remote, m.assistant)
     else {
@@ -758,7 +777,13 @@ function renderChat() {
 }
 async function render(next) {
   const changedMode = next.mode !== state?.mode
-  const changed = next.id !== state?.id || next.current !== loaded
+  const projectChanged = next.id !== state?.id
+  const changed = projectChanged || next.current !== loaded
+  if (projectChanged) {
+    $('#thread').replaceChildren()
+    $('#photo-option')?.remove()
+    note.value = ''
+  }
   state = next
   $('#project span').textContent = state.name
   document.title = state.name + ' · Napkincraft'
@@ -843,6 +868,8 @@ async function render(next) {
 async function update(body) {
   if (busy) return
   busy = true
+  const opening = ['new', 'import', 'mug', 'square', 'switch'].includes(body?.action)
+  if (opening) document.body.classList.add('opening-project')
   if (phone) phone.wait(true)
   error('')
   const talking =
@@ -915,6 +942,7 @@ async function update(body) {
       if (!phone) note.focus()
     }
     busy = false
+    if (opening) document.body.classList.remove('opening-project')
     if (phone) phone.wait(false)
     $('#loading').hidden = true
     ready()

@@ -1,5 +1,5 @@
 pkgname=napkincraft
-pkgver=0.1.7
+pkgver=0.1.8
 pkgrel=1
 pkgdesc='Sketch and refine a 3D model with an AI assistant'
 arch=('x86_64')

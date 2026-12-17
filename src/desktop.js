@@ -50,11 +50,15 @@ export function projectChoices(input, update, fail, icon) {
       picker.onchange = async () => {
         const file = picker.files[0]
         if (!file) return
-        panel.closest('dialog').close()
+        const dialog = panel.closest('dialog')
         try {
           const data = await read(file, photo)
+          if (!dialog?.open || !panel.isConnected) return
+          dialog.close()
           await update({ action: 'import', file: { name: file.name, photo, data } })
         } catch (e) {
+          if (!dialog?.open || !panel.isConnected) return
+          dialog.close()
           fail(photo ? 'Could not open this image. Try a JPEG or PNG up to 32 MB.' : e.message)
         }
       }

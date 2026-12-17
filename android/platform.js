@@ -312,7 +312,10 @@ function listenForFiles(update) {
   window.receiveNapkinFile = () => {
     if (!project || project.exchange) return
     const file = window.Nap?.takeImport?.()
-    if (file) update({ action: 'import', file: JSON.parse(file) })
+    if (file) {
+      $('#dialog[open]:has(#pick-file)')?.close()
+      update({ action: 'import', file: JSON.parse(file) })
+    }
   }
   window.receiveNapkinFile()
 }
@@ -343,7 +346,8 @@ function setup() {
       return true
     }
     const dialog = $('dialog[open]')
-    if (dialog) dialog.close()
+    if ($('#ruler-dialog.expanded')) $('#ruler-full').click()
+    else if (dialog) dialog.close()
     else if (!$('#menu').hidden) $('#menu').hidden = true
     else if (document.body.classList.contains('conversation')) showPad()
     else if (!$('#pick-mode').hidden) $('#end-measure').click()
