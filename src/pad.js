@@ -44,11 +44,12 @@ export function pad(canvas, mesh, view, changed) {
   function paint() {
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     if (photo && canvas.clientHeight && canvas.width) {
-      const top = Math.min(canvas.height * 0.4, (50 * canvas.height) / canvas.clientHeight)
-      const scale = Math.min(canvas.width / photo.width, (canvas.height - top) / photo.height)
+      // Leave both the drawing tools and the photo ruler clear of the reference.
+      const margin = Math.min(canvas.height * 0.25, (65 * canvas.height) / canvas.clientHeight)
+      const scale = Math.min(canvas.width / photo.width, (canvas.height - 2 * margin) / photo.height)
       const w = photo.width * scale,
         h = photo.height * scale
-      ctx.drawImage(photo, (canvas.width - w) / 2, top + (canvas.height - top - h) / 2, w, h)
+      ctx.drawImage(photo, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h)
     }
     ctx.lineCap = ctx.lineJoin = 'round'
     ctx.lineWidth = (2.8 * canvas.width) / canvas.clientWidth

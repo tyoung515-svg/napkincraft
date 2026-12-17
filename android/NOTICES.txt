@@ -14,8 +14,9 @@ for debugging changes to the library is permitted. See LGPL-2.1.txt,
 the Open CASCADE exceptions and the other licenses in the APK.
 
 Source and relinking
-Download the matching Napkincraft source and Android CAD source archives
-from https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6
+Use the Napkincraft source supplied with this build. The unchanged Android
+CAD library sources are in the Android CAD source archive at
+https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6
 
 Upstream build inputs
 https://github.com/sgenoud/replicad/tree/5e4ad9bb5a35bb9ae0571e91c25fa1897ba0570c/packages/replicad-opencascadejs

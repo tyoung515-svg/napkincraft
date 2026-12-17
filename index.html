@@ -27,7 +27,7 @@
           <canvas id="dimensions" hidden></canvas>
         </div>
         <div class="topbar">
-          <button id="versions" class="float">
+          <button id="versions" class="float" title="Version history" aria-label="Version history">
             <i data-i="History"></i><span>V1</span><i data-i="ChevronDown"></i>
           </button>
           <div id="tools" class="float" hidden>
@@ -87,6 +87,9 @@
           <button class="float" id="view">
             <i data-i="View"></i><span>Isometric</span><i data-i="ChevronDown"></i>
           </button>
+          <button class="float" id="step-back" hidden><i data-i="Undo2"></i><span>Step back</span></button>
+          <button class="float" id="parts" hidden><i data-i="Layers"></i><span>Parts</span></button>
+          <button class="float" id="photo-ruler" hidden><i data-i="Ruler"></i>Measure photo</button>
           <div id="guide"></div>
           <div class="float" id="zoom">
             <button id="out" title="Zoom out"><i data-i="Minus"></i></button><span>100%</span

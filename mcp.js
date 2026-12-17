@@ -7,7 +7,7 @@ const image = (png) => ({ type: 'image', mimeType: 'image/png', data: png.toStri
 const view = z.enum(['iso', 'top', 'front', 'right', 'back', 'left', 'bottom'])
 export function createMcp(ws) {
   const server = new McpServer(
-    { name: 'napkincraft', version: '0.1.6' },
+    { name: 'napkincraft', version: '0.1.7' },
     {
       instructions: mcpGuide
     }

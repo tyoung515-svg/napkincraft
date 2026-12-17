@@ -54,7 +54,7 @@ export function colorTool(view, get, save, fail) {
     try {
       await view.preparePaint(v.id, original)
       if (key !== v.id) return
-      body.replaceChildren(...v.bodies.map((b) => new Option(b.name, b.name)))
+      body.replaceChildren(...v.bodies.filter(view.visible).map((b) => new Option(b.name, b.name)))
       scope.value = 'part'
       panel.hidden = false
       sync()

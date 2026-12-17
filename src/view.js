@@ -35,7 +35,9 @@ export function viewport(canvas, onMove, addText) {
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera()
   camera.up.set(0, 0, 1)
-  const measure = ruler(canvas, camera, addText)
+  const hidden = new Set()
+  const visible = (body) => !hidden.has(body.name)
+  const measure = ruler(canvas, camera, addText, visible)
   const controls = new OrbitControls(camera, canvas)
   controls.enablePan = false
   controls.minZoom = 0.35
@@ -229,15 +231,41 @@ export function viewport(canvas, onMove, addText) {
     }
     tint(colors)
   }
+  // Keep the original vertex offsets for face colors and markup raycasts.
+  // Only the draw index changes. CAD geometry and exports stay complete.
+  function showParts(exclude) {
+    if (!model || !ranges.length) return
+    const geometry = model.geometry
+    hidden.clear()
+    for (const name of exclude) hidden.add(name)
+    if (hidden.size) {
+      if (!geometry.index)
+        geometry.setIndex(new T.BufferAttribute(new Uint32Array(geometry.attributes.position.count), 1))
+      let count = 0
+      for (const { start, end, body } of ranges) {
+        if (hidden.has(body)) continue
+        for (let i = start; i < end; i++) geometry.index.array[count++] = i
+      }
+      geometry.index.needsUpdate = true
+      geometry.setDrawRange(0, count)
+    } else if (geometry.index) {
+      for (let i = 0; i < geometry.index.count; i++) geometry.index.array[i] = i
+      geometry.index.needsUpdate = true
+      geometry.setDrawRange(0, geometry.index.count)
+    }
+    render()
+  }
   function surface(x, y) {
     const rect = canvas.getBoundingClientRect()
     cast([(x - rect.left) / rect.width, (y - rect.top) / rect.height])
     const hit = ray.intersectObject(model)[0]
-    return hit && ranges.find((r) => r.start <= hit.faceIndex * 3 && r.end > hit.faceIndex * 3)
+    return hit && ranges.find((r) => r.start <= hit.face.a && r.end > hit.face.a)
   }
   return {
     measure,
     preparePaint,
+    visible,
+    showParts,
     tint,
     surface,
     orient,
@@ -254,6 +282,7 @@ export function viewport(canvas, onMove, addText) {
       canvas.style.visibility = data ? 'visible' : 'hidden'
       measure.close()
       ranges = []
+      hidden.clear()
       if (model) {
         scene.remove(model)
         model.geometry.dispose()

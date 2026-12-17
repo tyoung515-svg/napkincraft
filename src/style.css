@@ -1144,3 +1144,95 @@ select {
     display: none;
   }
 }
+
+.bottom {
+  gap: 7px;
+}
+#guide {
+  flex: 1;
+  justify-content: center;
+}
+#zoom {
+  margin-left: auto;
+}
+#photo-ruler {
+  margin: auto;
+}
+.revision {
+  display: grid;
+  min-width: 0;
+  max-width: min(270px, 65vw);
+  gap: 3px;
+}
+.revision small,
+.parts-note {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--secondary);
+}
+.revision small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.parts-note {
+  padding: 8px 10px 5px;
+}
+@media (max-width: 1170px) {
+  #guide {
+    display: none;
+  }
+}
+@media (max-width: 510px), (min-width: 761px) and (max-width: 835px) {
+  .bottom:has(#parts:not([hidden])) #view span,
+  .bottom:has(#parts:not([hidden])) #zoom span {
+    display: none;
+  }
+  .bottom {
+    gap: 3px;
+  }
+  #step-back,
+  #parts {
+    gap: 4px;
+    padding: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .bottom #view span,
+  .bottom #zoom span,
+  #parts svg {
+    display: none;
+  }
+}
+dialog#ruler-dialog {
+  width: min(96vw, 760px);
+  padding: 16px;
+}
+#ruler-dialog .row {
+  justify-content: space-between;
+}
+#ruler-dialog p {
+  margin: 6px 0 12px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+#ruler-image {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: max(150px, 90dvh - 270px);
+  margin: 0 auto 12px;
+  cursor: crosshair;
+}
+#known-mm {
+  width: 45%;
+  font-size: 16px;
+}
+#ruler-result {
+  display: block;
+  margin: 12px 0;
+  color: var(--purple);
+}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { workspace } from '../workspace.js'
@@ -65,6 +65,10 @@ test('STL and STEP are fixed sources. Side holes stay editable through reload an
       strokes: [{ tool: 'circle', hit: [15, 15, 40], normal: [0, 0, 1], points: [[15, 15]] }]
     })
     close(top.versions[3].bodies[0].volume_mm3, 120000 - 100 * 16 * Math.PI)
+    assert.deepEqual(await readFile(join(root, p.source, i ? 'source.step' : 'part.stl')), file)
+    await change(w, 'restore', { key: p.current })
+    assert.equal(w.view().versions.length, 4)
+    close(w.view().versions[0].bodies[0].volume_mm3, 120000)
   }
 })
 test('Portable profiles, side tools, patterns and edge groups use native commands', async (t) => {

@@ -326,7 +326,7 @@ export async function workspace(root, assistant = converse, providers) {
           await publish(project, {
             imported: { format, bytes },
             message:
-              'Opened the original solid. Mark a face for a hole or use your agent to add features.' +
+              'Opened a working copy. V1 keeps the imported shape. Mark a face for a hole or use your agent to add features.' +
               (format === 'stl' ? ' STL coordinates are in millimeters.' : '')
           })
         } else throw Error('Choose a photo, STEP, STL or Napkincraft design JSON.')

@@ -4,6 +4,8 @@ A standalone, signed preview for Android 10 or later with a recent Android Syste
 
 [Download the signed preview APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.6/Napkincraft-0.1.6-Android-preview.apk) · [Release files and checksums](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6)
 
+> The linked downloads are 0.1.6. The 0.1.7 source preview adds Step back, the STL copy notice, a photo ruler and a desktop Parts menu.
+
 This app uses Open CASCADE Technology through Replicad and OpenCascade.js. Open the project menu and tap **Credits and licenses** to read the notices offline.
 
 ## Choose your theme
@@ -47,6 +49,16 @@ Tap **+** to open a separate project. Canceling the picker leaves the current pr
 - **Take a photo** or **Choose a photo** to draw over a reference. Shoot straight on, trace the outside, and include a known size such as “80 mm wide, 6 mm thick”. A photo alone cannot establish scale. Undo and Clear affect the marks. After a build, use the project menu and **Trace photo again** to start from the same picture. Earlier models remain in chat.
 - **Open a design** accepts a Napkincraft JSON export with editable parameters and colors, or a STEP, STP or STL file with one closed solid. Limit files to 5 MB and STL meshes to 5,000 triangles. STL coordinates are treated as millimeters. Use STEP when available for accurate circular edges.
 - STEP and STL imports are centered in X and Y with their bottom at Z = 0. Their original geometry stays fixed. Measure, paint or add cuts and features on the part. For example, open Pocket-plate.step and build “center hole 8 mm”. Select V1 to return to the original. Export the result as STEP or STL. The AI receives the original bounds and added features, so describe any details already in the file.
+
+### Measure a photo
+
+Take a straight-on picture with a ruler resting at the same height as the surface you want to measure. Tap **Measure photo** below the picture. Tap two marks on the ruler, enter their separation in millimeters, then tap the two ends of the object. Drag the points to adjust them. **Use in chat** adds just the estimated length to your draft. This runs offline without depth sensors. Angled photos and differences in height can distort the result. Verify important sizes with a ruler or calipers.
+
+<img src="../docs/screenshots/12-photo-ruler.png" alt="A reference line and an estimated rail width in Measure photo" width="320">
+
+### Return to a saved version
+
+The first STL import explains that you edit a copy. Exports from STEP and STL projects get a new name such as `Plate-copy-v2.stl`. Use **Step back** below the model to return to the version you edited, or tap the **V** menu to see all versions. Building from an earlier version keeps the other versions available. Android versions saved before 0.1.7 lack branch information, so Step back follows creation order for those older edits.
 
 ## Use your Claude or Gemini app without an API key
 

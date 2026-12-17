@@ -3,6 +3,7 @@ import { clampingSquare, example } from '../src/design.js'
 import { validate } from './design.js'
 import { phonePlan as plan } from './plan.js'
 import { discuss } from '../src/discuss.js'
+import { exportName } from '../src/revisions.js'
 import { patchColors } from '../src/colors.js'
 import { makeExchange, parseReply, syncExchange, receive, showError } from './exchange.js'
 import { apps, selectedApp, ask, connect, connections, flashVision } from './agent.js'
@@ -92,7 +93,12 @@ async function commit(next) {
   projects = index
 }
 async function revise(next, design, message, colors = []) {
-  const v = { id: uuid(), design: next.source && !design ? null : validate(design), colors }
+  const v = {
+    id: uuid(),
+    parent: next.current,
+    design: next.source && !design ? null : validate(design),
+    colors
+  }
   await prepare(v, next)
   next.versions.push(v)
   next.current = v.id
@@ -172,7 +178,7 @@ async function update(body) {
         await revise(
           next,
           null,
-          'Opened the original solid. Mark a face with a circle and specify a hole diameter. The base dimensions are fixed.' +
+          'Opened a working copy. V1 keeps the imported shape. Mark a face with a circle and specify a hole diameter. The base dimensions are fixed.' +
             (file.source.format === 'stl' ? ' STL uses millimeters.' : '')
         )
       } else await revise(next, file.design, 'Opened your editable Napkincraft design.', file.colors)
@@ -197,9 +203,18 @@ async function update(body) {
       next = fresh('Glue-up jig')
       await revise(next, clampingSquare, 'A 120 mm glue-up square with 16 mm rails. Try “20 mm thick”.')
       break
-    case 'restore':
+    case 'restore': {
+      const index = next.versions.findIndex((v) => v.id === body.key)
+      if (index < 0 && !(next.photo && body.key === null)) throw Error('Choose a saved version.')
       next.current = body.key
+      if (index >= 0)
+        next.messages.push({
+          role: 'agent',
+          version: body.key,
+          message: 'Restored version ' + (index + 1) + '.'
+        })
       break
+    }
     case 'paint':
       await revise(
         next,
@@ -258,7 +273,7 @@ async function save(state, type, fail) {
         ? new Blob([JSON.stringify({ design: v.design, colors: v.colors }, null, 2)])
         : await run(type)
     const reader = new FileReader()
-    reader.onload = () => window.Nap.save(state.name + '.' + type, reader.result.split(',')[1])
+    reader.onload = () => window.Nap.save(exportName(state) + '.' + type, reader.result.split(',')[1])
     reader.onerror = () => fail('Unable to read the export.')
     reader.readAsDataURL(blob)
   } catch (e) {

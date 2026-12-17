@@ -15,6 +15,9 @@ import {
   Plus,
   Download,
   History,
+  Layers,
+  Eye,
+  EyeOff,
   Pencil,
   Minus,
   Square,
@@ -40,6 +43,8 @@ import {
   ArrowLeft
 } from 'lucide'
 import { viewport } from './view.js'
+import { previous, exportName } from './revisions.js'
+import { measurePhoto } from './photo-ruler.js'
 import { pad } from './pad.js'
 const $ = (s) => document.querySelector(s)
 const all = (s) => [...document.querySelectorAll(s)]
@@ -51,6 +56,9 @@ const icons = {
   Plus,
   Download,
   History,
+  Layers,
+  Eye,
+  EyeOff,
   Pencil,
   Minus,
   Square,
@@ -100,22 +108,24 @@ async function fetchOk(url, opts) {
   if (!r.ok) throw Error((await r.json()).error)
   return r
 }
+function addText(text) {
+  if (busy) return
+  note.value = (note.value.trim() ? note.value.trim() + '\n' : '') + text + '. '
+  note.focus()
+  ready()
+}
 const view = viewport(
   $('#mesh'),
   (zoom, face) => {
     $('#zoom span').textContent = Math.round(zoom * 100) + '%'
     $('#view span').textContent = face
   },
-  (text) => {
-    if (busy) return
-    note.value = (note.value.trim() ? note.value.trim() + '\n' : '') + text + '. '
-    note.focus()
-    ready()
-  }
+  addText
 )
 const paint = colorTool(view, () => state.versions.find((v) => v.id === state.current), update, error)
 function ready() {
   $('#new').disabled = busy
+  $('#versions').disabled = $('#step-back').disabled = $('#photo-ruler').disabled = busy || !!state?.pending
   const empty = busy || (!note.value.trim() && !markCount)
   $('#send').disabled = empty || !!(state?.pending && state.messages.at(-1)?.intent !== 'chat')
   $('#build').disabled = empty || !!state?.pending
@@ -153,6 +163,8 @@ function draw(yes) {
   $('#model').classList.add('selected')
   $('#fit').hidden = yes
   $('#versions').hidden = !state.current || yes
+  $('#photo-ruler').hidden = !state.photo || !!state.current
+  syncRevisionTools()
   $('#zoom').hidden = yes
   $('#view').hidden = !state.current
   $('#view').disabled = false
@@ -191,25 +203,31 @@ function confirmDraft(fn) {
     modal('Discard this draft?', 'Your unsent marks and message will be cleared.', 'Discard', fn)
   else fn()
 }
-function popup(anchor, rows) {
+function popup(anchor, rows, footer) {
   menu.replaceChildren()
   for (const row of rows) {
     if (!row) {
       menu.append(el('hr'))
       continue
     }
-    const [label, fn, i, selected] = row
+    const [label, fn, i, selected, detail] = row
     const link = typeof fn === 'string'
     const b = el(link ? 'a' : 'button', label, selected ? 'selected' : '')
+    if (detail) {
+      const caption = el('span', label, 'revision')
+      caption.append(el('small', detail))
+      b.replaceChildren(caption)
+    }
     if (i) b.prepend(icon(i))
     if (link) {
       b.href = fn
       b.download = fn.endsWith('.zip')
         ? fn.split('/').pop()
-        : state.name + (fn.endsWith('/portable') ? '.napkin.json' : '.' + fn.split('/').pop())
+        : exportName(state) + (fn.endsWith('/portable') ? '.napkin.json' : '.' + fn.split('/').pop())
     } else b.onclick = fn
     menu.append(b)
   }
+  if (footer) menu.append(footer)
   menu.hidden = false
   const r = anchor.getBoundingClientRect()
   menu.style.left = Math.max(5, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + 'px'
@@ -297,6 +315,9 @@ function nameProject(action) {
 $('#new').onclick = () => confirmDraft(() => nameProject('new'))
 $('#project').onclick = (e) =>
   popup(e.currentTarget, [
+    ...(!state.current && state.versions.length
+      ? [['Version history', () => showVersions($('#project')), 'History']]
+      : []),
     ...(state.photo && state.current ? [['Trace photo again', () => restore(null), 'Pencil']] : []),
     ['Rename project', () => nameProject('rename'), 'Pencil'],
     ['New example mug', () => confirmDraft(() => update({ action: 'mug' })), 'Box'],
@@ -331,18 +352,97 @@ $('#export').onclick = (e) =>
 const restore = (key) => {
   if (key !== state.current) confirmDraft(() => update({ action: 'restore', key }))
 }
-$('#versions').onclick = (e) =>
+function syncRevisionTools() {
+  const index = state.versions.findIndex((v) => v.id === state.current)
+  const parent = previous(state.versions, index)
+  const back = $('#step-back')
+  back.hidden = drawing || !parent
+  if (parent) {
+    back.title = 'Step back to V' + (state.versions.indexOf(parent) + 1)
+    back.onclick = () => restore(parent.id)
+  }
+  const bodies = state.versions[index]?.bodies || []
+  $('#parts').hidden = drawing || bodies.length < 2
+  const count = bodies.filter(view.visible).length
+  $('#parts span').textContent =
+    'Parts ' + (count === bodies.length ? bodies.length : count + '/' + bodies.length)
+  $('#parts').classList.toggle('selected', count < bodies.length)
+}
+function showVersions(anchor) {
+  const numbers = new Map(state.versions.map((v, i) => [v.id, i + 1]))
+  const captions = new Map()
+  for (const m of state.messages)
+    if (m.version && !captions.has(m.version)) captions.set(m.version, m.message)
   popup(
-    e.currentTarget,
+    anchor,
     state.versions
-      .map(({ id }, i) => [
-        'Version ' + (i + 1),
-        () => restore(id),
-        state.current === id ? 'Check' : 'History',
-        state.current === id
-      ])
+      .map(({ id, parent }, i) => {
+        const from = numbers.get(parent)
+        const label = 'Version ' + (i + 1) + (from ? ' · from V' + from : '')
+        return [
+          label,
+          () => restore(id),
+          state.current === id ? 'Check' : 'History',
+          state.current === id,
+          state.source && i === 0 ? 'Imported copy' : captions.get(id)
+        ]
+      })
       .reverse()
   )
+}
+$('#versions').onclick = () => showVersions($('#versions'))
+const parts = $('#parts')
+function showPartsMenu() {
+  const current = state.versions.find((v) => v.id === state.current)
+  const bodies = current.bodies
+  const hidden = bodies.filter((b) => !view.visible(b)).map((b) => b.name)
+  function toggle(name) {
+    if (name === undefined) hidden.length = 0
+    else if (hidden.includes(name)) hidden.splice(hidden.indexOf(name), 1)
+    else hidden.push(name)
+    const scroll = menu.scrollTop
+    view.showParts(hidden)
+    syncRevisionTools()
+    showPartsMenu()
+    menu.scrollTop = scroll
+  }
+  popup(
+    parts,
+    [
+      ['Show all parts', () => toggle(), 'Layers'],
+      null,
+      ...bodies.map((b) => [
+        b.name,
+        () => toggle(b.name),
+        view.visible(b) ? 'Eye' : 'EyeOff',
+        view.visible(b)
+      ])
+    ],
+    el('small', 'View only · Exports include all parts', 'parts-note')
+  )
+  menu.firstChild.disabled = !hidden.length
+  for (const [i, b] of bodies.entries()) {
+    const button = menu.children[i + 2]
+    button.setAttribute('aria-pressed', String(view.visible(b)))
+    button.title = (view.visible(b) ? 'Hide ' : 'Show ') + b.name
+    button.disabled = hidden.length === bodies.length - 1 && view.visible(b)
+  }
+}
+parts.onclick = async () => {
+  const v = state.versions.find((v) => v.id === state.current)
+  parts.disabled = true
+  paint.close()
+  view.measure.close()
+  try {
+    await view.preparePaint(v.id, v.colors || [])
+    if (state.current === v.id && !drawing && !paint.active() && !view.measure.active()) showPartsMenu()
+  } catch {
+    error('Could not load the parts list.')
+  } finally {
+    parts.disabled = false
+  }
+}
+$('#photo-ruler').onclick = () => measurePhoto(state.photo, addText)
 $('#view').onclick = (e) => {
   if (drawing) {
     const back = () => {
@@ -599,6 +699,8 @@ function renderChat() {
       if (drawing && markCount) return error('Finish your markup before measuring.')
       if (drawing) draw(false)
       paint.close()
+      view.showParts([])
+      syncRevisionTools()
       view.orient('Top')
       view.measure.open(state.current, true)
     }
@@ -693,11 +795,11 @@ async function render(next) {
   $('.foot').textContent = disconnected
     ? 'Open AI connections to unlock or reconnect'
     : profile
-      ? profile.model + ' · Send can edit'
+      ? profile.model
       : bob
-        ? 'DeepSeek V4 Flash via Bob · Send can edit'
+        ? 'DeepSeek V4 Flash via Bob'
         : live
-          ? 'MCP · Send can edit'
+          ? 'External MCP agent'
           : 'Local rules · Enter chats · Ctrl + Enter builds'
   if (profile?.kind === 'chatgpt') {
     const usage = el('a', 'Manage usage ↗')
@@ -714,6 +816,7 @@ async function render(next) {
       : null
     const orientation = state.versions.find((v) => v.id === state.current)?.show_view
     paint.close()
+    menu.hidden = true
     view.load(data, viewNames[orientation])
     await ink.reference(!state.current && state.photo)
     ink.reset(!!state.current)
@@ -787,6 +890,17 @@ async function update(body) {
     }
     if (phone && body?.action === 'cancel-share') note.value = state.exchange.request.text
     await render(next)
+    if (body?.action === 'import' && next.source && /\.stl$/i.test(body.file.name)) {
+      const flag = 'napkin-stl-copy-notice'
+      if (!localStorage.getItem(flag)) {
+        modal(
+          'You’re editing a copy',
+          'Your original STL stays untouched. Step back through edits or choose V1 in version history to return to the imported shape. Exports get a new filename.',
+          'Got it'
+        )
+        localStorage.setItem(flag, '1')
+      }
+    }
   } catch (e) {
     if (talking) {
       note.value = body.request.text

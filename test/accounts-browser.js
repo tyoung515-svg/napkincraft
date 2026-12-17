@@ -69,6 +69,14 @@ try {
   assert.ok((await fetch(host.url + kit)).ok)
   await click('#export')
   await page.waitForSelector('#menu a:has-text("Print kit")')
+  await click('#step-back')
+  await page.waitForSelector('#versions:has-text("V1")')
+  assert.equal(await page.isVisible('#step-back'), false)
+  assert.equal(await page.isVisible('#parts'), false)
+  await click('#versions')
+  await page.waitForSelector('#menu button:has-text("Version 3 · from V1")')
+  await click('#menu button:has-text("Version 2")')
+  await page.waitForSelector('#versions:has-text("V2")')
   console.log(
     'Verified interactive clarification, quick reply, multi-part model, measured size and print kit'
   )

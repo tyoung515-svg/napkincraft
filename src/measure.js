@@ -25,7 +25,7 @@ function single(info) {
   if (info.area_mm2 != null) return 'Area ' + number(info.area_mm2) + ' mm²'
   return label[info.type]
 }
-export function ruler(canvas, camera, addText) {
+export function ruler(canvas, camera, addText, visible) {
   const overlay = $('#dimensions'),
     ctx = overlay.getContext('2d')
   const panel = $('#readout'),
@@ -181,7 +181,7 @@ export function ruler(canvas, camera, addText) {
       if (!response.ok) throw Error()
       const bodies = await response.json()
       if (generation !== serial) return
-      data = selectable(bodies)
+      data = selectable(bodies.filter(visible))
       reset()
       if (gaps) {
         groups = boardGaps(data.faces)

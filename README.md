@@ -6,6 +6,8 @@ You know what needs to fit on your workbench. You might have a drawing on a scra
 
 [Download Android APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.6/Napkincraft-0.1.6-Android-preview.apk) · [Desktop downloads](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6) · [Watch the 54-second walkthrough](https://canopyseeds.com/knowledge/napkincraft/) · [Screenshots](docs/screenshots) · [Build from source](CONTRIBUTING.md) · [MIT license](LICENSE)
 
+> The linked downloads are 0.1.6. The 0.1.7 source preview adds Step back, the STL copy notice, a photo ruler and a desktop Parts menu.
+
 | Draw the idea | Mark up the first model | Check the revision |
 | --- | --- | --- |
 | [![A rough three-compartment sketch](docs/screenshots/01-sketch.png)](docs/screenshots/01-sketch.png) | [![Two circles mark the new cups](docs/screenshots/03-markup.png)](docs/screenshots/03-markup.png) | [![Checking a 32 mm opening](docs/screenshots/05-measure.png)](docs/screenshots/05-measure.png) |
@@ -40,11 +42,21 @@ Tap **+ New** to take a photo, open a part or start a sketch. Work offline in Lo
 
 Portable JSON carries the current single-part design, ordered operations and whole-part color. Photos, face colors, chat and revision history stay in the original project. Check edge finishes and dimensions after switching CAD engines. Use STEP when an operation such as a ruled loft with more than two sections cannot transfer. Desktop assemblies and custom scripts stay in SolidCraft.
 
-**Open a design** also accepts STEP, STP or STL with one closed solid. The file limit is 5 MB. Edits build on the imported geometry. Export the result as STEP. Keep the original project for undo and further changes.
+**Open a design** also accepts STEP, STP or STL with one closed solid. The file limit is 5 MB. Napkincraft reads the file into a separate project and keeps the imported shape at **V1**. The first time you open an STL, a short notice explains the copy. Exports from these projects use a new name such as `Plate-copy-v2.stl`. Keep the project for revision history.
+
+## Revisit an edit
+
+Use **Step back** below the model to go to the version you edited. The **V** menu above the model lists saved versions with a description and their starting version. If you open V1 and make a new edit after V2, you get V3. Step back from V3 returns to V1 and V2 stays available. Each successful build or color change is one step. The pencil has its own Undo button.
+
+When the desktop model has several bodies, open **Parts** below the model. Tap a name to hide or show that part. Measurement, markup and coloring use visible surfaces. Leave at least one part visible. **Show all parts**, a revision change or the clamp’s **Measure both gaps** brings everything back. Exports always include the entire model. This list uses separate CAD bodies and does not split a single mesh.
+
+![A clamp with one pad hidden in the Parts menu](docs/screenshots/13-parts.png)
 
 ## Sketch over a photo
 
 Choose **New project → Draw on a photo** on desktop. Start with a straight-on picture or screenshot up to 32 MB. Trace the edges and give one real measurement such as “80 mm wide”. Use **Trace photo again** in the project menu to return to the reference after a build.
+
+For a rough length, place a ruler beside the object in the same plane. Choose **Measure photo**, tap two ruler marks, enter the distance in millimeters and tap the two points to measure. Drag endpoints to refine them or tap a new pair to measure again. **Use in chat** adds the estimate to your draft. Perspective, depth differences and lens distortion affect the result. Check critical dimensions with a physical tool.
 
 Pictures stay local by default. With External MCP or a compatible API connection, check the photo box above the message for the turn you want to share. Choose a model that accepts images. When tracing, the agent gets the photo with any marks. When working on a 3D model, the box shares the original reference. The box resets after sending. A failed build proposal may trigger one repair request with the same attachment. Text, measurements and stroke coordinates still go to the selected agent without the photo. MCP clients can revisit sketches shared with MCP by ID.
 
