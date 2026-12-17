@@ -127,18 +127,19 @@ export function checkScript(commands) {
     })
   }
 }
-async function run(dir, args) {
+async function run(dir, args, timeout = 30000) {
   try {
     return (
       await execute(process.env.NAPKIN_SOLIDCRAFT || 'solidcraft-cli', args, {
         windowsHide: true,
         cwd: dir,
-        timeout: 30000,
+        timeout,
         maxBuffer: 2 ** 20
       })
     ).stdout
   } catch (e) {
     if (e.code === 'ENOENT') throw Error('Install solidcraft-cli and put it on PATH.')
+    if (e.killed && e.signal === 'SIGTERM') throw Error('SolidCraft timed out after ' + timeout / 1000 + ' seconds.')
     throw Error(e.stderr?.trim().slice(-700) || 'SolidCraft could not finish this build.')
   }
 }
@@ -161,7 +162,7 @@ export async function importSolid(dir, bytes, format) {
     await writeFile(join(dir, 'source.step'), bytes)
   }
 }
-export async function build(dir, script, source = false) {
+export async function build(dir, script, source = false, { starter = false } = {}) {
   let commands = [...script.commands]
   async function stage() {
     const args = ['run']
@@ -172,7 +173,12 @@ export async function build(dir, script, source = false) {
     else throw Error('Missing model commands.')
     if (source) args.push('--in', 'source.step')
     const info = JSON.parse(
-      await run(dir, [...args, '--param-check', 'strict', '--save', 'model.sc', '--out', 'model.stl'])
+      await run(
+        dir,
+        [...args, '--param-check', 'strict', '--save', 'model.sc', '--out', 'model.stl'],
+        // A cold first launch on Intel Macs can take over 30 seconds to build the sample tray.
+        starter ? 90000 : undefined
+      )
     )
     if (!info.body_count || info.bodies.some((b) => !b.closed))
       throw Error('The model must contain closed solids.')

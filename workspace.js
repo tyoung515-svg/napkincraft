@@ -97,7 +97,7 @@ export async function workspace(root, assistant = converse, providers) {
         await importSolid(dest, imported.bytes, imported.format)
         p.source = folder
       } else if (p.source) await copyFile(join(root, p.source, 'source.step'), join(dest, 'source.step'))
-      const bodies = await build(dest, script, !!p.source)
+      const bodies = await build(dest, script, !!p.source, { starter: !state })
       if (imported) {
         if (bodies.length !== 1) throw Error('Import one closed solid at a time.')
         const { min, max } = bodies[0].bbox

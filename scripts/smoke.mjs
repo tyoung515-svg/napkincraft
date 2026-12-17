@@ -20,9 +20,12 @@ assert.match(execFileSync(exe, [cli, '--doctor'], { env, encoding: 'utf8' }), /s
 const child = spawn(exe, [cli, '--no-open', '--port', port], { env, cwd: data, stdio: 'inherit' })
 const exit = once(child, 'exit')
 try {
-  for (let i = 0; i < 150; i++) {
-    if (child.exitCode !== null) throw Error('Server exited before startup.')
-    if ((await fetch(url + '/health').catch(() => null))?.ok) break
+  // Allow for the 90-second first sample build and runtime startup.
+  const deadline = Date.now() + 120000
+  for (;;) {
+    if (child.exitCode !== null || child.signalCode) throw Error('Server exited before startup.')
+    if (Date.now() > deadline) throw Error('Packaged server did not become ready in 120 seconds.')
+    if ((await fetch(url + '/health', { signal: AbortSignal.timeout(2000) }).catch(() => null))?.ok) break
     await delay(200)
   }
   const page = await (await fetch(url)).text()
