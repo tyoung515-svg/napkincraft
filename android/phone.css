@@ -25,9 +25,12 @@
 .phone header .fill {
   display: none;
 }
+.phone #new {
+  width: 40px;
+}
 .phone #new,
 .phone #connections {
-  width: 40px;
+  min-width: 40px;
   height: 40px;
   flex: none;
 }
