@@ -59,6 +59,21 @@ export function planPart(current, request) {
       message: remove ? 'Removed the upright handle.' : 'Placed the upright handle on the ' + side + '.'
     }
   }
+  if (current && request.onSolid && !strokes.length) {
+    const match = text
+      .trim()
+      .match(/^(?:(?:add|cut|drill) (?:a )?)?cent(?:er|re) (?:through )?hole (\d+(?:\.\d+)?)\s*mm\.?$/)
+    if (match) {
+      const { min, max } = request.onSolid
+      const width = Number(match[1])
+      const at = min.map((value, i) => (value + max[i]) / 2)
+      const cut = { op: 'subtract', shape: 'disc', width, at, axis: 'Z', through: true }
+      return {
+        design: validate({ ...current, ops: [...ops, cut] }),
+        message: 'Drilled a ' + width + ' mm through hole from the top at the center of the imported bounds.'
+      }
+    }
+  }
   if (current && strokes.some((s) => s.normal && (request.onSolid || s.normal[2] < 0.98))) {
     const diameter = Number(text.match(/([\d.]+)\s*mm/i)?.[1])
     if (

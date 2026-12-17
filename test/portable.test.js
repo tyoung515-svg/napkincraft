@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { workspace } from '../workspace.js'
 import { sampleMug } from '../src/planner.js'
 import { connections } from '../connections.js'
-import { build, compile } from '../cad.js'
+import { build, compile, exportFile } from '../cad.js'
 
 async function temp(t) {
   const root = await mkdtemp(join(tmpdir(), 'napkin-transfer-'))
@@ -69,6 +69,23 @@ test('STL and STEP are fixed sources. Side holes stay editable through reload an
     await change(w, 'restore', { key: p.current })
     assert.equal(w.view().versions.length, 4)
     close(w.view().versions[0].bodies[0].volume_mm3, 120000)
+  }
+})
+test('Center hole uses the imported bounds, including a displaced file origin, and replays on retry', async (t) => {
+  const w = await workspace(await temp(t))
+  const dir = await temp(t)
+  await build(dir, {
+    commands: [{ command: 'solid.box', params: { corner: [90, -130, 50], length: 60, width: 50, height: 40 } }]
+  })
+  for (const ext of ['step', 'stl']) {
+    const file = await exportFile(dir, ext)
+    const p = await load(w, 'Offset.' + ext, file.toString('base64'))
+    const q = await send(w, 'center hole 8 mm')
+    close(q.versions[1].bodies[0].volume_mm3, 120000 - 40 * 16 * Math.PI)
+    assert.deepEqual(q.versions[1].design.ops[0].at, [120, -105, 70])
+    const r = await change(w, 'retry', { key: q.messages.find((m) => m.role === 'user').key })
+    assert.equal(r.versions[2].parent, p.current)
+    close(r.versions[2].bodies[0].volume_mm3, q.versions[1].bodies[0].volume_mm3)
   }
 })
 test('Portable profiles, side tools, patterns and edge groups use native commands', async (t) => {

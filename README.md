@@ -4,9 +4,9 @@
 
 You know what needs to fit on your workbench. You might have a drawing on a scrap of paper, a few measurements, and no idea which CAD command to use. Napkincraft lets you draw the shape and explain what it should do. Your agent asks about the details, then you can rotate, measure and mark up the model. Desktop uses SolidCraft. Android builds the part on your phone using Replicad and Open CASCADE Technology.
 
-[Download Android APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.6/Napkincraft-0.1.6-Android-preview.apk) · [Desktop downloads](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6) · [Watch the 54-second walkthrough](https://canopyseeds.com/knowledge/napkincraft/) · [Screenshots](docs/screenshots) · [Build from source](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Download Android APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.9/Napkincraft-0.1.9-Android-preview.apk) · [Desktop downloads](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.9) · [Watch the 54-second walkthrough](https://canopyseeds.com/knowledge/napkincraft/) · [Screenshots](docs/screenshots) · [Build from source](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-> The linked downloads are 0.1.6. The 0.1.8 source preview includes Step back, the STL copy notice, a full-screen photo ruler with locking points, and Parts & features.
+**New in 0.1.9** · [Measure a photo](#sketch-over-a-photo) with locked points and full-screen zoom, [edit a copy of an STL or STEP](#edit-a-copy-of-an-stl-or-step), [revisit an edit](#revisit-an-edit) or [inspect a part](#parts-and-features). New blank projects start with an empty chat. Canceling **New project** keeps your current conversation.
 
 | Draw the idea | Mark up the first model | Check the revision |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Use the sun or moon beside **AI connections** on the top bar. **System** follows
 
 ## Start on Android
 
-Install the [signed Android preview](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.6/Napkincraft-0.1.6-Android-preview.apk) on Android 10 or newer with a recent System WebView and WebGL 2. No PC or AI account is required. If you already have the signed preview, install over it to keep your projects. Export important designs before upgrading.
+Install the [signed Android preview](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.9/Napkincraft-0.1.9-Android-preview.apk) on Android 10 or newer with a recent System WebView and WebGL 2. No PC or AI account is required. If you already have the signed preview, install over it to keep your projects. Export important designs before upgrading.
 
 Tap **+ New** to take a photo, open a part or start a sketch. Work offline in Local mode, connect an API profile or exchange messages manually with your Claude or Gemini app. See the [Android guide](android/README.md) for setup, privacy and limitations.
 
@@ -42,21 +42,51 @@ Tap **+ New** to take a photo, open a part or start a sketch. Work offline in Lo
 
 Portable JSON carries the current single-part design, ordered operations and whole-part color. Photos, face colors, chat and revision history stay in the original project. Check edge finishes and dimensions after switching CAD engines. Use STEP when an operation such as a ruled loft with more than two sections cannot transfer. Desktop assemblies and custom scripts stay in SolidCraft.
 
-**Open a design** also accepts STEP, STP or STL with one closed solid. The file limit is 5 MB. Napkincraft reads the file into a separate project and keeps the imported shape at **V1**. The first time you open an STL, a short notice explains the copy. Exports from these projects use a new name such as `Plate-copy-v2.stl`. Keep the project for revision history.
+## Edit a copy of an STL or STEP
+
+1. Choose **+ New** on Android or **New project** on desktop, then **Open a design**. Pick a single closed solid in STEP, STP or STL format, up to 5 MB. Android accepts up to 5,000 STL triangles. Napkincraft reads STL coordinates as millimeters.
+2. The first STL import explains the working copy. The source file stays untouched. **V1** keeps the imported shape. Existing geometry has fixed dimensions, so add features to the copy.
+3. Try a solid rectangular plate. In **Local**, type “center hole 8 mm” and choose **Build**. This drills vertically through the midpoint of the original X and Y bounds. For a different location, face the surface, choose **Mark up**, draw a circle and build “8 mm hole”. The mark sets the location and the diameter comes from your message.
+4. Use **Measure** to check the result. Export a STEP for CAD or an STL for slicing. Exports from these projects get names like `Plate-copy-v2.stl`. Keep the Napkincraft project for the history.
 
 ## Revisit an edit
 
-Use **Step back** below the model to go to the version you edited. The **V** menu above the model lists saved versions with a description and their starting version. If you open V1 and make a new edit after V2, you get V3. Step back from V3 returns to V1 and V2 stays available. Each successful build or color change is one step. The pencil has its own Undo button.
+Open **New example mug** from the project name menu. In **Local**, type “move handle to right” and choose **Build**. Now try these controls.
 
-Open the project menu and choose **Parts & features** to see dimensions and any recorded features on a single solid. When the desktop model has several bodies, open **Parts** below the model. Tap a name to hide or show that part. Measurement, markup and coloring use visible surfaces. Leave at least one part visible. **Show all parts**, a revision change or the clamp’s **Measure both gaps** brings everything back. Exports always include the entire model. This list uses separate CAD bodies and does not split a single mesh.
+| Control | What happens |
+| --- | --- |
+| **Step back** below the model | Return to the version this edit started from. Later versions remain available. |
+| **V** menu above the model | See a short description of each version and reopen one. You can also tap a version badge in chat. |
+| **Undo** in the drawing toolbar | Remove a stroke from the current sketch. It leaves the 3D model alone. |
+
+If you return from V2 to V1 and build “remove handle”, you get V3. Step back from V3 returns to V1. You can still choose V2 to see the right-hand handle. Versions saved on Android before 0.1.7 use creation order for Step back.
+
+## Parts and features
+
+Tap the **project name → Parts & features** for the dimensions and recorded features of a single solid. On the mug, the handle is fused to the body. The list shows which side it is on. An imported mesh has no original CAD feature history.
+
+| Edit a copy | Inspect the mug | Reopen a version |
+| --- | --- | --- |
+| <img src="docs/screenshots/15-stl-copy.png" alt="First Android STL import explains the working copy" width="225"> | <img src="docs/screenshots/16-features.png" alt="The mug has a 76 mm pocket and a right-hand handle" width="225"> | <img src="docs/screenshots/17-step-back.png" alt="V2 came from V1 and Step back is below the model" width="225"> |
+
+On desktop, try **New glue-up jig → Add screw clamps**. Choose **Parts** below the model and tap **XPad** to hide one pressure pad. You can now measure, mark up or color the exposed surface. Tap the name again or choose **Show all parts**. A revision change or **Measure both gaps** also restores all parts.
+
+The shortcut appears only on multi-body models. At least one part stays visible. Exports include every part, including hidden ones. Android currently works with one solid at a time.
 
 ![A clamp with one pad hidden in the Parts menu](docs/screenshots/13-parts.png)
 
 ## Sketch over a photo
 
-Choose **New project → Draw on a photo** on desktop. Start with a straight-on picture or screenshot up to 32 MB. Trace the edges and give one real measurement such as “80 mm wide”. Use **Trace photo again** in the project menu to return to the reference after a build.
+Choose **+ New → Take a photo** or **Choose a photo** on Android. On desktop, choose **New project → Draw on a photo** for an image up to 32 MB. Hold the camera square to the surface and place a ruler at the same height as the edge you want to measure.
 
-For a rough length, place a ruler beside the object in the same plane. Choose **Measure photo**, tap two ruler marks, enter the distance in millimeters and tap the two points to measure. Each point locks when you lift your finger. Tap a point to select it, choose **Unlock point**, drag it, then tap **Lock point**. Use **Full screen** and pinch or scroll to zoom. Drag the picture to pan. **Fit** centers the picture. **Again** keeps the reference for the next measurement. **Use in chat** adds the estimate to your draft. Perspective, depth differences and lens distortion affect the result. Check critical dimensions with a physical tool.
+1. Tap **Measure photo** below the picture. Tap two reference marks and enter their actual separation in millimeters. For example, the blue line in the jig drawing spans 120 mm.
+2. Tap the two ends of the unknown length. The orange line gives a **16.3 mm estimate** in this example. Tap **Use point** to reuse a selected reference endpoint.
+3. Each point locks when you release it. Tap an endpoint, choose **Unlock point**, drag it and tap **Lock point**. Use **Full screen**, pinch or scroll to zoom, and drag the image to pan. **Fit** recenters it. Exit full screen to get back to the input and chat controls.
+4. **Again** keeps the scale for another reading. **Use in chat** inserts the estimate in your draft. Explain which dimension it describes before sending. Trace the part and include the thickness. **Trace photo again** in the project menu returns to the original picture.
+
+<img src="docs/screenshots/12-photo-ruler.png" alt="Calibrating a jig drawing with a known 120 mm span" width="285"> <img src="docs/screenshots/14-locked-points.png" alt="Zoomed view of the rail with the same 16.3 mm estimate" width="285">
+
+The drawing specifies a 16 mm rail. Even a small difference in where you tap changes the estimate. Perspective, different heights and lens distortion can add more error. Confirm critical sizes with a ruler or calipers. Use **Measure** on the 3D model to check what was built.
 
 Pictures stay local by default. With External MCP or a compatible API connection, check the photo box above the message for the turn you want to share. Choose a model that accepts images. When tracing, the agent gets the photo with any marks. When working on a 3D model, the box shares the original reference. The box resets after sending. A failed build proposal may trigger one repair request with the same attachment. Text, measurements and stroke coordinates still go to the selected agent without the photo. MCP clients can revisit sketches shared with MCP by ID.
 
@@ -64,13 +94,13 @@ Pictures stay local by default. With External MCP or a compatible API connection
 
 ## Install the desktop preview
 
-Pick the file for your system from the [0.1.6 release](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6). Desktop packages include Node.js 24.24.0, SolidCraft CLI 0.66.0 and the built app. You need a WebGL 2 browser. No provider account is required for the local tools.
+Pick the file for your system from the [0.1.9 release](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.9). Desktop packages include Node.js 24.24.0, SolidCraft CLI 0.66.0 and the built app. You need a WebGL 2 browser. No provider account is required for the local tools.
 
 | System | Package | Start |
 | --- | --- | --- |
 | Windows x64 or ARM64 | Windows Setup EXE for your processor | Install for your user and open **Napkincraft** from Start. |
 | macOS Apple silicon or Intel | Matching macOS ZIP | Unzip, move **Napkincraft.app** to Applications and open it. |
-| Arch Linux or CachyOS x64 | `napkincraft-0.1.6-1-x86_64.pkg.tar.zst` | Install with `sudo pacman -U ./napkincraft-0.1.6-1-x86_64.pkg.tar.zst` and open the application menu. |
+| Arch Linux or CachyOS x64 | `napkincraft-0.1.9-1-x86_64.pkg.tar.zst` | Install with `sudo pacman -U ./napkincraft-0.1.9-1-x86_64.pkg.tar.zst` and open the application menu. |
 | Linux x64 with glibc | Linux tar.gz | Extract the folder and run `./napkincraft/napkincraft` in a terminal. |
 
 These are unsigned preview packages. Windows or macOS may warn or block launch. The Mac app has not been notarized. Verify downloads against the accompanying SHA256SUMS file. The source and npm routes below are alternatives for users who build locally.
@@ -82,7 +112,7 @@ The app runs on your computer and opens [the pad](http://127.0.0.1:4318). Deskto
 If you already have Node.js 22.12+ and [SolidCraft CLI](https://solidcraft.io/download/) on PATH, install the supplied tarball. The npm package bundles its JavaScript runtime dependencies and compiled UI. It does not fetch models or include a shared account.
 
 ```sh
-npm install --global ./napkincraft-0.1.6.tgz
+npm install --global ./napkincraft-0.1.9.tgz
 napkincraft --doctor
 napkincraft
 ```
@@ -95,7 +125,6 @@ Set `NAPKIN_SOLIDCRAFT` to an absolute executable path to select a different CLI
 2. Circle a point inside the wide compartment and type “cut a 12 mm hole”. Choose **Build**.
 3. Choose **Measure**, then **Edge**, and click the round rim. Check the diameter. Choose **V1** to go back.
 4. For a conversation like the video, open **AI connections** or [connect an MCP agent](#use-your-agent). Start a new project and describe the object in your own words.
-
 
 ## Work through an idea
 
@@ -217,6 +246,6 @@ Run `npm test` for geometry and state tests. Use `npx playwright install chromiu
 
 Thank you to the [SolidCraft](https://github.com/tangency-labs/solidcraft), [Replicad](https://github.com/sgenoud/replicad), [OpenCascade.js](https://github.com/taucad/opencascade.js) and [Open CASCADE Technology](https://github.com/Open-Cascade-SAS/OCCT) teams. The shared interface uses Three.js, Lucide, Feather and fonts from the DM Sans, Manrope and Caveat projects via Fontsource.
 
-Open **Credits and licenses** in either app’s project menu. See [credits](CREDITS.txt), [Android notices](android/NOTICES.txt) and the matching Android CAD source archive on the [release page](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6).
+Open **Credits and licenses** in either app’s project menu. See [credits](CREDITS.txt), [Android notices](android/NOTICES.txt) and the matching Android CAD source archive on the [release page](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.9).
 
 Napkincraft is available under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) and the license files in the bundled runtime and CAD folders. Napkincraft is an independent project that uses SolidCraft CLI.

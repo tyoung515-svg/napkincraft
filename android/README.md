@@ -2,9 +2,7 @@
 
 A standalone, signed preview for Android 10 or later with a recent Android System WebView and WebGL 2. The APK contains the sketchpad, local planner, 3D viewer, fonts and CAD engine. Local mode works in airplane mode. There is no desktop server to run.
 
-[Download the signed preview APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.6/Napkincraft-0.1.6-Android-preview.apk) · [Release files and checksums](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.6)
-
-> The linked downloads are 0.1.6. The 0.1.8 source preview includes Step back, the STL copy notice, a full-screen photo ruler with locking points, and Parts & features.
+[Download the signed preview APK](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.9/Napkincraft-0.1.9-Android-preview.apk) · [Release files and checksums](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.9)
 
 This app uses Open CASCADE Technology through Replicad and OpenCascade.js. Open the project menu and tap **Credits and licenses** to read the notices offline.
 
@@ -44,15 +42,21 @@ Use JSON to preserve the current design’s editable parameters and operations, 
 
 ## Start from a picture or design
 
-Tap **+** to open a separate project. Canceling the picker leaves the current project open.
+Tap **+ New** to start a separate project. On small screens look for **+**. **Start blank** opens an empty chat. Canceling the picker lets you choose another starting point or return to the current project.
 
 - **Take a photo** or **Choose a photo** to draw over a reference. Shoot straight on, trace the outside, and include a known size such as “80 mm wide, 6 mm thick”. A photo alone cannot establish scale. Undo and Clear affect the marks. After a build, use the project menu and **Trace photo again** to start from the same picture. Earlier models remain in chat.
 - **Open a design** accepts a Napkincraft JSON export with editable parameters and colors, or a STEP, STP or STL file with one closed solid. Limit files to 5 MB and STL meshes to 5,000 triangles. STL coordinates are treated as millimeters. Use STEP when available for accurate circular edges.
-- STEP and STL imports are centered in X and Y with their bottom at Z = 0. Their original geometry stays fixed. Measure, paint or add cuts and features on the part. For example, open Pocket-plate.step and build “center hole 8 mm”. Select V1 to return to the original. Export the result as STEP or STL. The AI receives the original bounds and added features, so describe any details already in the file.
+- STEP and STL imports are centered in X and Y with their bottom at Z = 0. Their original geometry stays fixed. Measure, paint or add cuts and features on the part. For example, open a solid rectangular plate and build “center hole 8 mm” to drill vertically through the center of its original bounds. Select V1 to return to the original. Export the result as STEP or STL. The AI receives the original bounds and added features, so describe any details already in the file.
 
 ### Measure a photo
 
-Take a straight-on picture with a ruler resting at the same height as the surface you want to measure. Tap **Measure photo** below the picture. Tap two marks on the ruler, enter their separation in millimeters, then tap the two ends of the object. Each point locks when you lift your finger. Tap a point to select it, choose **Unlock point**, drag it, then tap **Lock point**. Use **Full screen** and pinch or scroll to zoom. Drag the picture to pan. **Fit** centers the picture. **Again** keeps the reference for the next measurement. **Use in chat** adds just the estimated length to your draft. This runs offline without depth sensors. Angled photos and differences in height can distort the result. Verify important sizes with a ruler or calipers.
+1. Take a straight-on picture. Place a ruler at the same height as the surface you want to measure.
+2. Tap **Measure photo** below the picture. Tap two ruler marks, then enter their separation in millimeters.
+3. Tap the two ends of the unknown length. To share an endpoint with the reference, select the reference point and tap **Use point**.
+4. Points lock when you lift your finger. Tap a point, choose **Unlock point**, drag it, then tap **Lock point**. **Full screen** gives the photo more room. Pinch to zoom, drag to pan, and use **Fit** to recenter. Tap **Exit full screen** or press Android Back once to return to the controls.
+5. **Undo** removes the last point. **Again** keeps the reference for another measurement. **Reset** clears the reference too. **Use in chat** adds the estimate to your draft. Add the name of the dimension and check it before sending.
+
+This works offline without depth sensors. The example below uses a known 120 mm span to estimate a 16 mm rail. The reading is 16.3 mm. Point placement, camera angle and differences in height affect accuracy. Verify important sizes with a ruler or calipers.
 
 <img src="../docs/screenshots/12-photo-ruler.png" alt="A reference line and an estimated rail width in Measure photo" width="320"> <img src="../docs/screenshots/14-locked-points.png" alt="The same locked points at a closer zoom in full screen" width="320">
 
@@ -60,9 +64,15 @@ Take a straight-on picture with a ruler resting at the same height as the surfac
 
 Tap the project name and choose **Parts & features** to see the dimensions and any recorded features. Android currently works on one solid at a time. A handle fused to a mug is a feature of that solid. The desktop **Parts** shortcut appears only when separate bodies can be hidden.
 
+<img src="../docs/screenshots/16-features.png" alt="The handle and pocket listed as features on one solid mug" width="280">
+
 ### Return to a saved version
 
 The first STL import explains that you edit a copy. Exports from STEP and STL projects get a new name such as `Plate-copy-v2.stl`. Use **Step back** below the model to return to the version you edited, or tap the **V** menu to see all versions. Building from an earlier version keeps the other versions available. Android versions saved before 0.1.7 lack branch information, so Step back follows creation order for those older edits.
+
+Try this with **New example mug**. Build “move handle to right”, tap **Step back**, then build “remove handle”. V2 keeps the right-hand handle and V3 has none. Step back from V3 returns to V1.
+
+<img src="../docs/screenshots/15-stl-copy.png" alt="STL import notice" width="260"> <img src="../docs/screenshots/17-step-back.png" alt="Version menu and Step back on Android" width="260">
 
 ## Use your Claude or Gemini app without an API key
 
@@ -87,7 +97,7 @@ Imported photos and designs, submitted sketches, messages and revisions are save
 
 ## How it differs from the desktop edition
 
-The Android app uses Replicad and Open CASCADE in a local worker. Desktop 0.1.6 and Android share the design vocabulary, modeling instructions, sketchpad, measurements and viewer. On desktop, use **New project → Open a design** to import JSON from Android and **Export → Napkincraft (.json)** to take the edited part back. Whole-part color transfers. Face colors and project history stay on the original device. Use STEP for unsupported operations. It supports single solids. Fillets and edge finishes can differ between kernels. Part and face colors persist in the project and JSON. STEP and STL exports are geometric. Desktop-only features include SolidCraft scripts and native files, multi-part screw clamps, 3MF, external MCP hosting and OAuth. Verify dimensions, fit, loads and materials before making a physical part.
+The Android app uses Replicad and Open CASCADE in a local worker. Desktop 0.1.9 and Android share the design vocabulary, modeling instructions, sketchpad, measurements and viewer. On desktop, use **New project → Open a design** to import JSON from Android and **Export → Napkincraft (.json)** to take the edited part back. Whole-part color transfers. Face colors and project history stay on the original device. Use STEP for unsupported operations. It supports single solids. Fillets and edge finishes can differ between kernels. Part and face colors persist in the project and JSON. STEP and STL exports are geometric. Desktop-only features include SolidCraft scripts and native files, multi-part screw clamps, 3MF, external MCP hosting and OAuth. Verify dimensions, fit, loads and materials before making a physical part.
 
 ## Build from the repository root
 

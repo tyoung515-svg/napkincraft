@@ -57,6 +57,8 @@ export async function workspace(root, assistant = converse, providers) {
           (c) => c.command !== 'appearance.assign'
         )
       : []
+  // Desktop keeps the original STEP coordinate system, including any offset.
+  const sourceBounds = (p) => (p.source ? p.versions[0].bodies[0].bbox : null)
   const suggestions = (choices) =>
     Array.isArray(choices)
       ? choices.filter((c) => typeof c === 'string' && c.trim() && c.length <= 80).slice(0, 3)
@@ -405,7 +407,7 @@ export async function workspace(root, assistant = converse, providers) {
         p.current = entry.source
         const source = p.current && revision(p.current).design
         if (p.current && !source) throw Error('Choose an AI connection or MCP to edit this model.')
-        const result = plan(source, { onSolid: !!p.source, text: entry.message, strokes: entry.strokes })
+        const result = plan(source, { onSolid: sourceBounds(p), text: entry.message, strokes: entry.strokes })
         p.messages.push({
           role: 'user',
           message: 'Rebuild from the original sketch. ' + entry.message,
@@ -492,7 +494,7 @@ export async function workspace(root, assistant = converse, providers) {
                 show_view: 'top'
               })
             } else {
-              const result = plan(current, { ...request, onSolid: !!p.source })
+              const result = plan(current, { ...request, onSolid: sourceBounds(p) })
               if (result.color) {
                 result.portable = true
                 result.colors = [{ body: 'Part', color: result.color }]
